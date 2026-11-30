@@ -29,6 +29,18 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 88,
+      title: 'La música ya no arranca sola por cualquier dispositivo',
+      fixes: [
+        'Con "Seguir al conectar auriculares" activado, la música podía '
+            'arrancar sola cuando algo se conectaba en segundo plano. Ahora '
+            'solo cuenta si es un auricular o parlante de verdad (no el canal '
+            'de llamadas del bluetooth, HDMI y similares) y si sigue '
+            'conectado tres segundos después. Cuando arranca sola, el '
+            'Diagnóstico de audio dice qué dispositivo la hizo arrancar.',
+      ],
+    ),
+    ChangelogEntry(
       build: 86,
       title: 'Una cola por lista, cola principal y menú al mantener apretado',
       news: [

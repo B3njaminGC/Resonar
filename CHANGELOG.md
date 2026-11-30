@@ -54,6 +54,14 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **La música arrancaba sola sin conectar nada.** El ajuste "Seguir al
+  conectar auriculares" contaba como conexión cualquier salida nueva, aunque
+  fuera una señal de sistema (por ejemplo el canal bluetooth de llamadas, que
+  aparece al grabar un audio) o un parpadeo de bluetooth. Ahora solo cuentan
+  auriculares, audífonos para oír y parlantes (`isAutoPlayDevice`), y tienen
+  que seguir conectados 3 segundos. La causa exacta del caso reportado no se
+  pudo confirmar (no hay registro de ese momento); ahora el *Diagnóstico de
+  audio* anota qué dispositivo hizo arrancar la música.
 - **Una cola por lista.** La cola se reconocía por las canciones de la lista,
   así que agregarle una y volver a reproducirla abría otra cola. Ahora se
   reconoce por la lista de origen (`listSourceOf`: lista de reproducción,

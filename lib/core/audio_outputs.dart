@@ -1,7 +1,27 @@
+import 'dart:async';
+
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 
 import 'app_settings.dart';
+import 'audio_log.dart';
+
+/// Si conectar este tipo de salida puede arrancar la música sola: auriculares
+/// (con cable, bluetooth, USB), audífonos para oír y parlantes bluetooth.
+///
+/// Quedan afuera las que aparecen sin que la persona haga nada o por otro
+/// motivo: el canal bluetooth de llamadas (aparece al grabar un audio o
+/// atender), HDMI, accesorios USB, bases de carga, salidas virtuales.
+bool isAutoPlayDevice(String typeName) {
+  final type = typeName.toLowerCase();
+  return type.contains('wiredhead') ||
+      type.contains('a2dp') ||
+      type.contains('usbheadset') ||
+      type.contains('usbaudio') ||
+      type.contains('hearingaid') ||
+      type.contains('bleheadset') ||
+      type.contains('blespeaker');
+}
 
 /// Por dónde está saliendo el audio ahora mismo (auriculares, parlante
 /// bluetooth, cable…), sin contar el parlante del propio teléfono.
@@ -47,9 +67,14 @@ class AudioOutputs {
   ///
   /// No se dispara al abrir la app con los auriculares ya puestos: solo en el
   /// momento de conectarlos, que es cuando la persona hizo algo.
-  void Function()? onConnected;
+  void Function(String name)? onConnected;
 
   bool _seenOnce = false;
+
+  /// Cuánto se espera para confirmar que la salida sigue conectada. El
+  /// bluetooth parpadea (aparece y desaparece en un instante) y eso no es que
+  /// alguien se haya puesto los auriculares.
+  static const Duration _confirmAfter = Duration(seconds: 3);
 
   void _apply(Set<AudioDevice> devices) {
     final next = [
@@ -57,9 +82,23 @@ class AudioOutputs {
         if (device.isOutput && !_isBuiltIn(device)) device,
     ];
     final before = {for (final device in outputs.value) device.name};
-    final appeared = next.any((device) => !before.contains(device.name));
+    final appeared = [
+      for (final device in next)
+        if (!before.contains(device.name) &&
+            isAutoPlayDevice(device.type.name))
+          device,
+    ];
     outputs.value = next;
-    if (appeared && _seenOnce) onConnected?.call();
+    if (appeared.isNotEmpty && _seenOnce) {
+      final first = appeared.first;
+      Timer(_confirmAfter, () {
+        // Sigue ahí: ahora sí se tomó como una conexión de verdad.
+        if (outputs.value.any((device) => device.name == first.name)) {
+          AudioLog.add('se conectó "${first.name}" (${first.type.name})');
+          onConnected?.call(first.name);
+        }
+      });
+    }
     _seenOnce = true;
   }
 

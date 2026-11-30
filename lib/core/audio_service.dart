@@ -419,7 +419,7 @@ class AudioService {
   /// Si no hay nada en la cola intenta retomar la última sesión, porque el
   /// caso típico es salir de casa: te ponés los auriculares y querés que suene
   /// lo último que escuchabas, sin tener que abrir la app y elegir.
-  Future<void> onOutputConnected() async {
+  Future<void> onOutputConnected(String name) async {
     if (!AppSettings.instance.playOnHeadphoneConnect) return;
     if (_player.playing) return;
     final now = DateTime.now();
@@ -436,6 +436,9 @@ class AudioService {
       await restoreLastSession();
       if (_queue.isEmpty) return; // no hay nada que retomar
     }
+    // Queda escrito para el *Diagnóstico de audio*: si la música arranca sola,
+    // ahí se ve por qué.
+    AudioLog.add('arranca sola: se conectó "$name"');
     await _startPlayback();
   }
 
