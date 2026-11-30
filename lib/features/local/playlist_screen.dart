@@ -7,11 +7,13 @@ import '../../core/audio_service.dart';
 import '../../core/queue_store.dart';
 import '../../core/widgets/mini_player.dart';
 import '../../core/widgets/track_artwork.dart';
+import '../../library/playlist_stats.dart';
 import '../../library/track_index.dart';
 import '../../theme/accent.dart';
 import 'playlist_service.dart';
 import 'playlist_transfer.dart';
 import 'smart_lists.dart';
+import 'widgets/playlist_header.dart';
 import 'widgets/track_selection.dart';
 import 'widgets/track_tile.dart';
 import '../../theme/notice.dart';
@@ -125,6 +127,9 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
       _paths = paths;
       _loading = false;
     });
+    // La duración total se lee del archivo, así que llega después.
+    await PlaylistDurations.load(paths);
+    if (mounted) setState(() {});
   }
 
   Future<void> _reorderTracks(int oldIndex, int newIndex) async {
@@ -192,16 +197,26 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final songs = _paths.map(File.new).toList();
+    final header = PlaylistHeader(
+      name: _name,
+      tracks: _infos(),
+      total: PlaylistDurations.totalOf(_paths),
+      onPlay: () => _audioService.setPlaylistAndPlay(
+        songs,
+        0,
+        label: _name,
+        sourceKey: listSourceOf('playlist', _name),
+      ),
+      onShuffle: () => _audioService.playShuffled(
+        songs,
+        label: _name,
+        sourceKey: listSourceOf('playlist', _name),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
-        title: Text(_name),
+        // El nombre y el aleatorio están en el encabezado grande.
         actions: [
-          if (songs.isNotEmpty)
-            IconButton(
-              tooltip: 'Reproducir al azar',
-              icon: const Icon(Icons.shuffle),
-              onPressed: () => _audioService.playShuffled(songs, label: _name, sourceKey: listSourceOf('playlist', _name)),
-            ),
           if (songs.isNotEmpty)
             IconButton(
               tooltip: 'Exportar como .m3u',
@@ -224,7 +239,17 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : songs.isEmpty
-          ? const Center(child: Text('Esta lista todavía no tiene canciones.'))
+          ? ListView(
+              children: [
+                header,
+                const Padding(
+                  padding: EdgeInsets.all(32),
+                  child: Center(
+                    child: Text('Esta lista todavía no tiene canciones.'),
+                  ),
+                ),
+              ],
+            )
           : TrackSelectionScope(
               origin: _name,
               tracks: _infos(),
@@ -236,6 +261,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                 ),
               ],
               builder: (context, selection) => ReorderableListView.builder(
+                header: header,
                 itemCount: songs.length,
                 onReorderItem: _reorderTracks,
                 // Solo las rayitas arrastran. Acá además evita que el arrastre

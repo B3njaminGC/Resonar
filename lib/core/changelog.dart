@@ -29,6 +29,16 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 89,
+      title: 'Pantalla de lista con portada grande',
+      news: [
+        'Adentro de una lista ahora hay un encabezado con la portada en '
+            'grande (un mosaico de carátulas), el nombre, cuántas canciones '
+            'tiene, cuánto dura en total y los géneros que más se repiten, '
+            'con los botones Reproducir y Aleatorio.',
+      ],
+    ),
+    ChangelogEntry(
       build: 88,
       title: 'La música ya no arranca sola por cualquier dispositivo',
       fixes: [

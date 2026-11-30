@@ -65,6 +65,7 @@ permisos ni red:
 | `stall_test.dart` | cuándo se considera que el reproductor se trabó al final de la pista |
 | `art_tinted_bar_test.dart` | la barra teñida se dibuja con y sin color de carátula, y al pasar de uno a otro |
 | `audio_outputs_test.dart` | qué tipos de salida pueden arrancar la música al conectarse |
+| `playlist_stats_test.dart` | datos del encabezado de una lista: cantidad, duración, géneros y portada |
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
 | `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos y qué cola sacar al llegar al tope (sin tocar fijadas ni editadas) |

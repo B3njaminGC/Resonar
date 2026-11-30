@@ -10,6 +10,11 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Pantalla de lista renovada.** Encabezado con portada grande (mosaico de
+  cuatro carátulas de álbumes distintos, una sola si hay pocos), nombre,
+  cantidad de canciones, duración total (se lee de los archivos en segundo
+  plano) y los tres géneros más frecuentes, más los botones Reproducir y
+  Aleatorio. El aleatorio dejó de estar en la barra de arriba.
 - **Mantener apretada una canción abre su menú** (reproducir, a continuación,
   cola, lista, favorita, género y **Seleccionar**, más lo propio de cada
   pantalla, como mover o quitar dentro de una lista). Se quitaron los tres
