@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../core/widgets/mini_player.dart';
 import '../../core/widgets/track_artwork.dart';
 import '../../library/track_index.dart';
@@ -175,7 +176,7 @@ class TrackGroupScreen extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: context.accent,
                     ),
-                    onPressed: () => audio.setPlaylistAndPlay(files, 0, label: group.name),
+                    onPressed: () => audio.setPlaylistAndPlay(files, 0, label: group.name, sourceKey: listSourceOf('group', group.name)),
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('Reproducir'),
                   ),
@@ -183,7 +184,7 @@ class TrackGroupScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => audio.playShuffled(files, label: group.name),
+                    onPressed: () => audio.playShuffled(files, label: group.name, sourceKey: listSourceOf('group', group.name)),
                     icon: const Icon(Icons.shuffle),
                     label: const Text('Aleatorio'),
                   ),
@@ -204,10 +205,10 @@ class TrackGroupScreen extends StatelessWidget {
                       track: track,
                       selecting: selection.active,
                       selected: selection.contains(track.path),
-                      onLongPress: () => selection.toggle(track.path),
+                      onSelect: () => selection.toggle(track.path),
                       onTap: selection.active
                           ? () => selection.toggle(track.path)
-                          : () => audio.setPlaylistAndPlay(files, i, label: group.name),
+                          : () => audio.setPlaylistAndPlay(files, i, label: group.name, sourceKey: listSourceOf('group', group.name)),
                     );
                   },
                 ),

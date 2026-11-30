@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../library/favorites_repository.dart';
 import '../../library/track_index.dart';
 import 'widgets/track_selection.dart';
@@ -54,7 +55,7 @@ class FavoritesTab extends StatelessWidget {
                   IconButton(
                     tooltip: 'Reproducir al azar',
                     icon: Icon(Icons.shuffle, color: context.accent),
-                    onPressed: () => audio.playShuffled(files, label: 'Favoritas'),
+                    onPressed: () => audio.playShuffled(files, label: 'Favoritas', sourceKey: listSourceOf('favorites')),
                   ),
                 ],
               ),
@@ -72,10 +73,10 @@ class FavoritesTab extends StatelessWidget {
                       track: track,
                       selecting: selection.active,
                       selected: selection.contains(track.path),
-                      onLongPress: () => selection.toggle(track.path),
+                      onSelect: () => selection.toggle(track.path),
                       onTap: selection.active
                           ? () => selection.toggle(track.path)
-                          : () => audio.setPlaylistAndPlay(files, i, label: 'Favoritas'),
+                          : () => audio.setPlaylistAndPlay(files, i, label: 'Favoritas', sourceKey: listSourceOf('favorites')),
                     );
                   },
                 ),

@@ -10,6 +10,12 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Mantener apretada una canción abre su menú** (reproducir, a continuación,
+  cola, lista, favorita, género y **Seleccionar**, más lo propio de cada
+  pantalla, como mover o quitar dentro de una lista). Se quitaron los tres
+  puntos de cada fila. La **búsqueda** ahora tiene selección múltiple.
+- **Cola principal.** La primera cola lleva una estrellita, nunca se borra
+  sola y se puede cambiar con "Hacer principal" (mantener apretada una cola).
 - **El minirreproductor se tiñe con la carátula.** La barrita de abajo toma
   el color de la carátula (el mismo cálculo y degradado que "Sonando") y
   cambia con una transición suave. Respeta el ajuste de colores dinámicos.
@@ -48,6 +54,15 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **Una cola por lista.** La cola se reconocía por las canciones de la lista,
+  así que agregarle una y volver a reproducirla abría otra cola. Ahora se
+  reconoce por la lista de origen (`listSourceOf`: lista de reproducción,
+  género, artista/álbum, Favoritas, biblioteca, búsqueda) y se reemplaza su
+  contenido. Ya no hay excepción por cola "editada": para la misma lista hay
+  una sola.
+- **Colas secundarias viejas.** Pasado un día sin usarse se borran solas
+  (se revisa al abrir la app, al reproducir otra lista y cada hora). No se
+  borran la principal, la activa ni las fijadas.
 - **La música no se pausaba al grabar un audio.** Para Android, grabar un
   audio de mensajería es una interrupción más, y la música solo bajaba el
   volumen. Ahora `MainActivity` avisa cuándo otra app graba con el micrófono

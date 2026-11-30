@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_settings.dart';
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../library/song_sort.dart';
 import '../../library/track_index.dart';
 import '../../screens/settings_screen.dart';
@@ -57,7 +58,7 @@ class _SongsTabState extends State<SongsTab> {
                   IconButton(
                     tooltip: 'Reproducir al azar',
                     icon: Icon(Icons.shuffle, color: context.accent),
-                    onPressed: () => _audio.playShuffled(files, label: 'Biblioteca'),
+                    onPressed: () => _audio.playShuffled(files, label: 'Biblioteca', sourceKey: listSourceOf('library')),
                   ),
                   PopupMenuButton<SongSort>(
                     tooltip: 'Ordenar',
@@ -88,13 +89,13 @@ class _SongsTabState extends State<SongsTab> {
                       track: track,
                       selecting: selection.active,
                       selected: selection.contains(track.path),
-                      onLongPress: () => selection.toggle(track.path),
+                      onSelect: () => selection.toggle(track.path),
                       onTap: selection.active
                           ? () => selection.toggle(track.path)
                           : () => _audio.setPlaylistAndPlay(
                     files,
                     index,
-                    label: 'Biblioteca',
+                    label: 'Biblioteca', sourceKey: listSourceOf('library'),
                   ),
                     );
                   },

@@ -880,6 +880,7 @@ class AudioService {
     String? sourceKey,
   }) async {
     final store = QueueStore.instance;
+    store.removeStale();
     final active = store.byId(store.activeId.value);
     if (active == null || files.isEmpty) return;
     final source =
@@ -911,7 +912,7 @@ class AudioService {
     SavedQueue? existing;
     for (final queue in store.queues.value) {
       // Una cola que la persona tocó a mano no se pisa con la lista original.
-      if (queue.source == source && queue.id != active.id && !queue.edited) {
+      if (queue.source == source && queue.id != active.id) {
         existing = queue;
         break;
       }

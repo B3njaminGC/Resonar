@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 
 import '../../../core/audio_service.dart';
@@ -12,13 +10,14 @@ import '../playlist_dialogs.dart';
 import '../../../theme/accent.dart';
 import '../../../theme/notice.dart';
 
-/// Fila de canción: carátula, título, artista y menú de acciones.
+/// Fila de canción: carátula, título y artista. Mantener apretado abre su menú.
 class TrackTile extends StatelessWidget {
   const TrackTile({
     super.key,
     required this.track,
     required this.onTap,
-    this.onLongPress,
+    this.onSelect,
+    this.extraActions = const [],
     this.selecting = false,
     this.selected = false,
   });
@@ -26,10 +25,14 @@ class TrackTile extends StatelessWidget {
   final TrackInfo track;
   final VoidCallback onTap;
 
-  /// Mantener apretado (normalmente empieza la selección múltiple).
-  final VoidCallback? onLongPress;
+  /// Marca esta canción y empieza la selección múltiple. Aparece como
+  /// "Seleccionar" en el menú que se abre al mantener apretado.
+  final VoidCallback? onSelect;
 
-  /// Hay una selección en curso: se oculta el menú ⋮ y el toque marca/desmarca.
+  /// Opciones propias de la pantalla, al final del menú.
+  final List<TrackSheetAction> extraActions;
+
+  /// Hay una selección en curso: el toque marca/desmarca.
   final bool selecting;
   final bool selected;
 
@@ -61,92 +64,149 @@ class TrackTile extends StatelessWidget {
               color: selected ? context.accent : Colors.grey,
               size: 30,
             )
-          : TrackMenuButton(file: track.file, onPlay: onTap),
+          : null,
       onTap: onTap,
-      onLongPress: onLongPress,
+      // Mantener apretado abre el menú de la canción (no hay botón ⋮).
+      onLongPress: selecting
+          ? null
+          : () => showTrackSheet(
+              context,
+              track: track,
+              onPlay: onTap,
+              onSelect: onSelect,
+              extraActions: extraActions,
+            ),
     );
   }
 }
 
-enum _TrackAction {
-  play,
-  playNext,
-  addToQueue,
-  addToPlaylist,
-  favorite,
-  genre,
+/// Una opción más en el menú de una canción.
+class TrackSheetAction {
+  const TrackSheetAction({
+    required this.icon,
+    required this.label,
+    required this.onSelected,
+  });
+
+  final IconData icon;
+  final String label;
+  final Future<void> Function() onSelected;
 }
 
-/// Menú "⋮" de una canción (reproducir, cola, lista, favorita, género).
-class TrackMenuButton extends StatelessWidget {
-  const TrackMenuButton({super.key, required this.file, this.onPlay});
+/// El menú de una canción, que se abre al mantenerla apretada: reproducir, a
+/// continuación, cola, lista, favorita, género, y "Seleccionar" para empezar
+/// la selección múltiple.
+Future<void> showTrackSheet(
+  BuildContext context, {
+  required TrackInfo track,
+  VoidCallback? onPlay,
+  VoidCallback? onSelect,
+  List<TrackSheetAction> extraActions = const [],
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  void say(String text) => showNoticeOn(messenger, text);
+  final audio = AudioService();
+  final favorites = FavoritesRepository.instance;
+  final file = track.file;
 
-  final File file;
-  final VoidCallback? onPlay;
-
-  Future<void> _handle(BuildContext context, _TrackAction action) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final audio = AudioService();
-    void say(String text) => showNoticeOn(messenger, text);
-
-    switch (action) {
-      case _TrackAction.play:
-        onPlay?.call();
-      case _TrackAction.playNext:
-        await audio.playNextInQueue(file);
-        say('Sonará a continuación.');
-      case _TrackAction.addToQueue:
-        await audio.addToQueue(file);
-        say('Añadida a la cola.');
-      case _TrackAction.addToPlaylist:
-        await showAddToPlaylistDialog(context, file);
-      case _TrackAction.favorite:
-        final repo = FavoritesRepository.instance;
-        final wasFavorite = repo.isFavorite(file.path);
-        await repo.toggle(file.path);
-        say(wasFavorite ? 'Quitada de favoritas.' : 'Añadida a favoritas.');
-      case _TrackAction.genre:
-        await showSongGenreDialog(context, file);
-    }
+  // Se cierra la hoja y recién después se actúa: algunas acciones abren sus
+  // propios diálogos, que no pueden quedar debajo de ella.
+  Future<void> run(BuildContext sheet, Future<void> Function() action) async {
+    Navigator.pop(sheet);
+    await action();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<_TrackAction>(
-      tooltip: 'Opciones de canción',
-      onSelected: (action) => _handle(context, action),
-      itemBuilder: (context) {
-        final isFavorite = FavoritesRepository.instance.isFavorite(file.path);
-        return [
-          if (onPlay != null)
-            const PopupMenuItem(
-              value: _TrackAction.play,
-              child: Text('Reproducir'),
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) => SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: LocalTrackArtwork(file: file, size: 45, borderRadius: 8),
+              title: Text(
+                track.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                track.artistLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          const PopupMenuItem(
-            value: _TrackAction.playNext,
-            child: Text('Reproducir a continuación'),
-          ),
-          const PopupMenuItem(
-            value: _TrackAction.addToQueue,
-            child: Text('Añadir a la cola'),
-          ),
-          const PopupMenuItem(
-            value: _TrackAction.addToPlaylist,
-            child: Text('Añadir a lista'),
-          ),
-          PopupMenuItem(
-            value: _TrackAction.favorite,
-            child: Text(
-              isFavorite ? 'Quitar de favoritas' : 'Añadir a favoritas',
+            const Divider(height: 1),
+            if (onSelect != null)
+              ListTile(
+                leading: const Icon(Icons.check_circle_outline),
+                title: const Text('Seleccionar'),
+                onTap: () => run(sheet, () async => onSelect()),
+              ),
+            if (onPlay != null)
+              ListTile(
+                leading: const Icon(Icons.play_arrow),
+                title: const Text('Reproducir'),
+                onTap: () => run(sheet, () async => onPlay()),
+              ),
+            ListTile(
+              leading: const Icon(Icons.playlist_play),
+              title: const Text('Reproducir a continuación'),
+              onTap: () => run(sheet, () async {
+                await audio.playNextInQueue(file);
+                say('Sonará a continuación.');
+              }),
             ),
-          ),
-          const PopupMenuItem(
-            value: _TrackAction.genre,
-            child: Text('Cambiar género'),
-          ),
-        ];
-      },
-    );
-  }
+            ListTile(
+              leading: const Icon(Icons.queue_music),
+              title: const Text('Añadir a la cola'),
+              onTap: () => run(sheet, () async {
+                await audio.addToQueue(file);
+                say('Añadida a la cola.');
+              }),
+            ),
+            ListTile(
+              leading: const Icon(Icons.playlist_add),
+              title: const Text('Añadir a lista'),
+              onTap: () => run(
+                sheet,
+                () => showAddToPlaylistDialog(context, file),
+              ),
+            ),
+            ListTile(
+              leading: Icon(
+                favorites.isFavorite(file.path)
+                    ? Icons.favorite
+                    : Icons.favorite_border,
+              ),
+              title: Text(
+                favorites.isFavorite(file.path)
+                    ? 'Quitar de favoritas'
+                    : 'Añadir a favoritas',
+              ),
+              onTap: () => run(sheet, () async {
+                final was = favorites.isFavorite(file.path);
+                await favorites.toggle(file.path);
+                say(was ? 'Quitada de favoritas.' : 'Añadida a favoritas.');
+              }),
+            ),
+            ListTile(
+              leading: const Icon(Icons.category_outlined),
+              title: const Text('Cambiar género'),
+              onTap: () => run(sheet, () => showSongGenreDialog(context, file)),
+            ),
+            for (final extra in extraActions)
+              ListTile(
+                leading: Icon(extra.icon),
+                title: Text(extra.label),
+                onTap: () => run(sheet, extra.onSelected),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

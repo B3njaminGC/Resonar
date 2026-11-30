@@ -4,16 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../core/widgets/mini_player.dart';
 import '../../core/widgets/track_artwork.dart';
-import '../../library/favorites_repository.dart';
 import '../../library/track_index.dart';
 import '../../theme/accent.dart';
-import 'genre_dialogs.dart';
 import 'playlist_service.dart';
 import 'playlist_transfer.dart';
 import 'smart_lists.dart';
 import 'widgets/track_selection.dart';
+import 'widgets/track_tile.dart';
 import '../../theme/notice.dart';
 
 class PlaylistLibraryScreen extends StatelessWidget {
@@ -200,7 +200,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
             IconButton(
               tooltip: 'Reproducir al azar',
               icon: const Icon(Icons.shuffle),
-              onPressed: () => _audioService.playShuffled(songs, label: _name),
+              onPressed: () => _audioService.playShuffled(songs, label: _name, sourceKey: listSourceOf('playlist', _name)),
             ),
           if (songs.isNotEmpty)
             IconButton(
@@ -295,136 +295,66 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                               color: selected ? context.accent : Colors.grey,
                               size: 30,
                             )
-                          : Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _SongMenu(
-                                  info: info,
-                                  index: index,
-                                  total: songs.length,
-                                  onPlayNext: () =>
-                                      _audioService.playNextInQueue(file),
-                                  onAddToQueue: () =>
-                                      _audioService.addToQueue(file),
-                                  onMove: (toTop) =>
-                                      _moveTrack(index, toTop: toTop),
-                                  onRemove: () => _removeTrack(file.path),
+                          : ReorderableDragStartListener(
+                              index: index,
+                              child: const Padding(
+                                // Zona de agarre: las rayitas solas son un
+                                // blanco chico para un dedo.
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 14,
                                 ),
-                                ReorderableDragStartListener(
-                                  index: index,
-                                  child: const Padding(
-                                    // Zona de agarre: las rayitas solas son un
-                                    // blanco chico para un dedo.
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 14,
-                                    ),
-                                    child: Icon(Icons.drag_handle),
+                                child: Icon(Icons.drag_handle),
+                              ),
+                            ),
+                      // Mantener apretado abre el menú de la canción.
+                      onLongPress: selection.active
+                          ? null
+                          : () => showTrackSheet(
+                              context,
+                              track: info,
+                              onPlay: () => _audioService.setPlaylistAndPlay(
+                                songs,
+                                index,
+                                label: _name,
+                                sourceKey: listSourceOf('playlist', _name),
+                              ),
+                              onSelect: () => selection.toggle(file.path),
+                              extraActions: [
+                                if (index > 0)
+                                  TrackSheetAction(
+                                    icon: Icons.vertical_align_top,
+                                    label: 'Mover al principio',
+                                    onSelected: () =>
+                                        _moveTrack(index, toTop: true),
                                   ),
+                                if (index < songs.length - 1)
+                                  TrackSheetAction(
+                                    icon: Icons.vertical_align_bottom,
+                                    label: 'Mover al final',
+                                    onSelected: () =>
+                                        _moveTrack(index, toTop: false),
+                                  ),
+                                TrackSheetAction(
+                                  icon: Icons.remove_circle_outline,
+                                  label: 'Quitar de la lista',
+                                  onSelected: () => _removeTrack(file.path),
                                 ),
                               ],
                             ),
-                      onLongPress: () => selection.toggle(file.path),
                       onTap: selection.active
                           ? () => selection.toggle(file.path)
                           : () =>
                                 _audioService.setPlaylistAndPlay(
                                   songs,
                                   index,
-                                  label: _name,
+                                  label: _name, sourceKey: listSourceOf('playlist', _name),
                                 ),
                     ),
                   );
                 },
               ),
             ),
-    );
-  }
-}
-
-/// Menú de opciones de una canción dentro de una lista.
-class _SongMenu extends StatelessWidget {
-  const _SongMenu({
-    required this.info,
-    required this.index,
-    required this.total,
-    required this.onPlayNext,
-    required this.onAddToQueue,
-    required this.onMove,
-    required this.onRemove,
-  });
-
-  final TrackInfo info;
-  final int index;
-  final int total;
-  final Future<void> Function() onPlayNext;
-  final Future<void> Function() onAddToQueue;
-  final Future<void> Function(bool toTop) onMove;
-  final Future<void> Function() onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final favorites = FavoritesRepository.instance;
-    final messenger = ScaffoldMessenger.of(context);
-    void say(String text) => showNoticeOn(messenger, text);
-
-    return PopupMenuButton<String>(
-      tooltip: 'Opciones de la canción',
-      onSelected: (value) async {
-        switch (value) {
-          case 'next':
-            await onPlayNext();
-            say('Sonará a continuación.');
-          case 'queue':
-            await onAddToQueue();
-            say('Añadida a la cola.');
-          case 'playlist':
-            await showAddSongsToPlaylistDialog(context, [info.file]);
-          case 'favorite':
-            await favorites.toggle(info.path);
-            say(
-              favorites.isFavorite(info.path)
-                  ? 'Añadida a favoritas.'
-                  : 'Quitada de favoritas.',
-            );
-          case 'genre':
-            await showSongGenreDialog(context, info.file);
-          case 'top':
-            await onMove(true);
-          case 'bottom':
-            await onMove(false);
-          case 'remove':
-            await onRemove();
-        }
-      },
-      itemBuilder: (context) => [
-        const PopupMenuItem(
-          value: 'next',
-          child: Text('Reproducir a continuación'),
-        ),
-        const PopupMenuItem(value: 'queue', child: Text('Añadir a la cola')),
-        const PopupMenuItem(
-          value: 'playlist',
-          child: Text('Añadir a otra lista'),
-        ),
-        PopupMenuItem(
-          value: 'favorite',
-          child: Text(
-            favorites.isFavorite(info.path)
-                ? 'Quitar de favoritas'
-                : 'Añadir a favoritas',
-          ),
-        ),
-        const PopupMenuItem(value: 'genre', child: Text('Cambiar género')),
-        if (index > 0)
-          const PopupMenuItem(value: 'top', child: Text('Mover al principio')),
-        if (index < total - 1)
-          const PopupMenuItem(value: 'bottom', child: Text('Mover al final')),
-        const PopupMenuItem(
-          value: 'remove',
-          child: Text('Quitar de la lista'),
-        ),
-      ],
     );
   }
 }

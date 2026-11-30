@@ -29,6 +29,27 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 86,
+      title: 'Una cola por lista, cola principal y menú al mantener apretado',
+      news: [
+        'Mantené apretada una canción y se abre su menú (en vez de los tres '
+            'puntos, que ya no están). Ahí hay una opción "Seleccionar" para '
+            'empezar la selección múltiple, que ahora también anda en la '
+            'búsqueda.',
+        'La primera cola es la principal (la marca una estrellita) y nunca se '
+            'borra sola. Mantené apretada otra cola y elegí "Hacer '
+            'principal" para pasarla al principio.',
+      ],
+      fixes: [
+        'Cada lista tiene una sola cola: si le agregás canciones y la '
+            'volvés a reproducir (también al azar), sigue siendo esa misma '
+            'cola y no se abre otra. Lo mismo con géneros, Favoritas, la '
+            'biblioteca y la búsqueda.',
+        'Las colas secundarias que pasan un día sin usarse se borran solas. '
+            'No se borran la principal, la que está sonando ni las fijadas.',
+      ],
+    ),
+    ChangelogEntry(
       build: 85,
       title: 'La música se pausa mientras grabás un audio',
       fixes: [

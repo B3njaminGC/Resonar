@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'app_settings.dart';
@@ -157,6 +159,15 @@ String uniqueQueueName(String? base, Iterable<String> existing) {
   return '$clean $number';
 }
 
+/// Huella de "esta lista" (una lista de reproducción, un género, Favoritas, la
+/// biblioteca, la búsqueda…), **sin mirar qué canciones tiene**.
+///
+/// Es lo que une una cola con su lista: si le agregás o le quitás canciones y
+/// la volvés a reproducir, sigue siendo la misma cola y no se abre otra.
+/// [kind] es el tipo de lista y [name] cuál (vacío si hay una sola).
+String listSourceOf(String kind, [String name = '']) =>
+    'list:$kind:${name.trim()}';
+
 /// Huella de "las canciones que elegí a mano dentro de [origin]" (una lista,
 /// un género, la biblioteca…).
 ///
@@ -195,10 +206,12 @@ String fingerprintOf(Iterable<String> paths) {
 /// para el final: solo se sacan si no queda ninguna sin tocar. `null` si no
 /// hay nada que se pueda sacar.
 String? queueToEvict(Iterable<SavedQueue> queues, String activeId) {
+  // La primera es la principal: no se saca nunca.
+  final mainId = queues.isEmpty ? null : queues.first.id;
   SavedQueue? oldest(bool Function(SavedQueue queue) allowed) {
     SavedQueue? found;
     for (final queue in queues) {
-      if (!allowed(queue)) continue;
+      if (queue.id == mainId || !allowed(queue)) continue;
       if (found == null || queue.updatedMs < found.updatedMs) found = queue;
     }
     return found;
@@ -209,6 +222,30 @@ String? queueToEvict(Iterable<SavedQueue> queues, String activeId) {
   );
   return (untouched ?? oldest((queue) => queue.id != activeId && !queue.pinned))
       ?.id;
+}
+
+/// Cuánto puede pasar sin usarse una cola secundaria antes de que se saque
+/// sola. Las que importan se pueden fijar; la principal nunca se saca.
+const Duration secondaryQueueMaxAge = Duration(hours: 24);
+
+/// Las colas secundarias que hace más de [maxAge] que no se usan, para sacarlas.
+///
+/// Nunca entran la **principal** (la primera de la lista, que la persona
+/// ordena a mano), la activa ni las fijadas.
+List<String> staleQueueIds(
+  Iterable<SavedQueue> queues,
+  String activeId,
+  int nowMs, {
+  Duration maxAge = secondaryQueueMaxAge,
+}) {
+  final list = queues.toList();
+  return [
+    for (var i = 1; i < list.length; i++)
+      if (list[i].id != activeId &&
+          !list[i].pinned &&
+          nowMs - list[i].updatedMs > maxAge.inMilliseconds)
+        list[i].id,
+  ];
 }
 
 /// Un identificador que no esté en [existing].
@@ -262,6 +299,40 @@ class QueueStore {
     queues.value = loaded;
     activeId.value = settings.activeQueueId;
     ensureDefault();
+    removeStale();
+    // La limpieza no espera a que se abra la app: si queda abierta días, las
+    // colas secundarias viejas se van igual.
+    _cleaner = Timer.periodic(const Duration(hours: 1), (_) => removeStale());
+  }
+
+  Timer? _cleaner;
+
+  /// Saca las colas secundarias que hace mucho que no se usan
+  /// (ver [staleQueueIds]).
+  void removeStale() {
+    final stale = staleQueueIds(
+      queues.value,
+      activeId.value,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    if (stale.isEmpty) return;
+    queues.value = [
+      for (final queue in queues.value)
+        if (!stale.contains(queue.id)) queue,
+    ];
+    _save();
+  }
+
+  /// Pone [id] primera: es la cola principal.
+  void makeMain(String id) {
+    final queue = byId(id);
+    if (queue == null || queues.value.first.id == id) return;
+    queues.value = [
+      queue,
+      for (final other in queues.value)
+        if (other.id != id) other,
+    ];
+    _save();
   }
 
   /// Asegura que haya una cola activa. En la primera vez se crea "Cola 1", que

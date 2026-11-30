@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../library/genre_store.dart';
 import '../../library/track_index.dart';
+import 'widgets/track_selection.dart';
 import 'widgets/track_tile.dart';
 import '../../theme/accent.dart';
 
@@ -139,16 +141,29 @@ class _SearchScreenState extends State<SearchScreen> {
                       style: TextStyle(color: Colors.grey),
                     ),
                   )
-                : ListView.builder(
-                    itemCount: _results.length,
-                    itemExtent: 72,
-                    itemBuilder: (context, i) => TrackTile(
-                      track: _results[i],
-                      onTap: () => _audio.setPlaylistAndPlay(
-                        [for (final track in _results) track.file],
-                        i,
-                        label: 'Búsqueda',
-                      ),
+                : TrackSelectionScope(
+                    origin: 'Búsqueda',
+                    tracks: _results,
+                    builder: (context, selection) => ListView.builder(
+                      itemCount: _results.length,
+                      itemExtent: 72,
+                      itemBuilder: (context, i) {
+                        final track = _results[i];
+                        return TrackTile(
+                          track: track,
+                          selecting: selection.active,
+                          selected: selection.contains(track.path),
+                          onSelect: () => selection.toggle(track.path),
+                          onTap: selection.active
+                              ? () => selection.toggle(track.path)
+                              : () => _audio.setPlaylistAndPlay(
+                                  [for (final track in _results) track.file],
+                                  i,
+                                  label: 'Búsqueda',
+                                  sourceKey: listSourceOf('search'),
+                                ),
+                        );
+                      },
                     ),
                   ),
           ),

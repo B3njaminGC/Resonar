@@ -255,4 +255,79 @@ void main() {
       expect(selectionLabelOf('  '), 'Selección');
     });
   });
+
+  group('lista de origen', () {
+    test('no depende de las canciones: agregar una no cambia la cola', () {
+      expect(listSourceOf('playlist', 'Gym'), listSourceOf('playlist', 'Gym'));
+      expect(listSourceOf('playlist', ' Gym '), listSourceOf('playlist', 'Gym'));
+    });
+
+    test('otra lista o otro tipo es otra cola', () {
+      expect(
+        listSourceOf('playlist', 'Gym'),
+        isNot(listSourceOf('playlist', 'Auto')),
+      );
+      expect(
+        listSourceOf('playlist', 'Rock'),
+        isNot(listSourceOf('genre', 'Rock')),
+      );
+      expect(listSourceOf('library'), isNot(listSourceOf('favorites')));
+    });
+
+    test('no se confunde con una selección ni con una huella de canciones', () {
+      expect(listSourceOf('playlist', 'Gym'), isNot(selectionSourceOf('Gym')));
+      expect(
+        listSourceOf('library'),
+        isNot(fingerprintOf(['/m/a.mp3'])),
+      );
+    });
+  });
+
+  group('cola principal y limpieza', () {
+    const day = 24 * 60 * 60 * 1000;
+    final now = 100 * day;
+
+    SavedQueue q(String id, {int agoDays = 0, bool pinned = false}) =>
+        SavedQueue(
+          id: id,
+          name: id,
+          updatedMs: now - agoDays * day,
+          pinned: pinned,
+        );
+
+    test('saca las secundarias que pasaron un día sin usarse', () {
+      final queues = [q('main', agoDays: 30), q('a', agoDays: 2), q('b')];
+      expect(staleQueueIds(queues, 'b', now), ['a']);
+    });
+
+    test('la principal (la primera) nunca se saca, por vieja que sea', () {
+      final queues = [q('main', agoDays: 90), q('x', agoDays: 90)];
+      expect(staleQueueIds(queues, 'zzz', now), ['x']);
+    });
+
+    test('ni la activa ni las fijadas', () {
+      final queues = [
+        q('main'),
+        q('activa', agoDays: 5),
+        q('fija', agoDays: 5, pinned: true),
+        q('vieja', agoDays: 5),
+      ];
+      expect(staleQueueIds(queues, 'activa', now), ['vieja']);
+    });
+
+    test('una usada hace menos de un día se queda', () {
+      final queues = [q('main'), q('reciente')];
+      expect(
+        staleQueueIds(queues, 'main', now - 0),
+        isEmpty,
+      );
+    });
+
+    test('al llegar al tope tampoco se saca la principal', () {
+      final queues = [q('main', agoDays: 50), q('a', agoDays: 10), q('b')];
+      expect(queueToEvict(queues, 'b'), 'a');
+      final solo = [q('main', agoDays: 50), q('b')];
+      expect(queueToEvict(solo, 'b'), isNull);
+    });
+  });
 }

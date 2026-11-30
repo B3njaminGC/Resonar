@@ -10,6 +10,7 @@ import '../theme/theme_controller.dart';
 import 'app_settings.dart';
 import 'artwork_cache.dart';
 import 'audio_service.dart';
+import 'queue_store.dart';
 
 /// Puente con los widgets de la pantalla de inicio (solo Android).
 ///
@@ -104,7 +105,7 @@ class WidgetBridge {
             if (favorites.contains(track.path)) track.file,
         ];
         if (files.isEmpty) return null;
-        await audio.playShuffled(files, label: 'Favoritas');
+        await audio.playShuffled(files, label: 'Favoritas', sourceKey: listSourceOf('favorites'));
         return 2;
       case 'search':
         return 1;
@@ -116,7 +117,7 @@ class WidgetBridge {
   static Future<int?> _shuffleAll(AudioService audio) async {
     final files = [for (final track in TrackIndex.instance.tracks) track.file];
     if (files.isEmpty) return null;
-    await audio.playShuffled(files, label: 'Biblioteca');
+    await audio.playShuffled(files, label: 'Biblioteca', sourceKey: listSourceOf('library'));
     return 2;
   }
 }

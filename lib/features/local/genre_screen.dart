@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_store.dart';
 import '../../core/widgets/mini_player.dart';
 import '../../library/genre_store.dart';
 import '../../library/song_sort.dart';
@@ -132,7 +133,7 @@ class _GenreScreenState extends State<GenreScreen> {
                         ),
                         onPressed: files.isEmpty
                             ? null
-                            : () => audio.setPlaylistAndPlay(files, 0, label: _name),
+                            : () => audio.setPlaylistAndPlay(files, 0, label: _name, sourceKey: listSourceOf('genre', _name)),
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Reproducir'),
                       ),
@@ -142,7 +143,7 @@ class _GenreScreenState extends State<GenreScreen> {
                       child: OutlinedButton.icon(
                         onPressed: files.isEmpty
                             ? null
-                            : () => audio.playShuffled(files, label: _name),
+                            : () => audio.playShuffled(files, label: _name, sourceKey: listSourceOf('genre', _name)),
                         icon: const Icon(Icons.shuffle),
                         label: const Text('Aleatorio'),
                       ),
@@ -189,10 +190,10 @@ class _GenreScreenState extends State<GenreScreen> {
                       track: track,
                       selecting: selection.active,
                       selected: selection.contains(track.path),
-                      onLongPress: () => selection.toggle(track.path),
+                      onSelect: () => selection.toggle(track.path),
                       onTap: selection.active
                           ? () => selection.toggle(track.path)
-                          : () => audio.setPlaylistAndPlay(files, i, label: _name),
+                          : () => audio.setPlaylistAndPlay(files, i, label: _name, sourceKey: listSourceOf('genre', _name)),
                     );
                   },
                 ),

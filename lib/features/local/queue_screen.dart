@@ -201,13 +201,16 @@ class _QueueSwitcher extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               children: [
-                for (final queue in queues)
+                for (final (position, queue) in queues.indexed)
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: GestureDetector(
                       onLongPress: () => _showMenu(context, queue),
                       child: ChoiceChip(
-                        avatar: queue.pinned
+                        // La primera es la principal: nunca se saca sola.
+                        avatar: position == 0
+                            ? const Icon(Icons.star_rounded, size: 18)
+                            : queue.pinned
                             ? const Icon(Icons.push_pin, size: 16)
                             : null,
                         selected: queue.id == activeId,
@@ -261,6 +264,16 @@ class _QueueSwitcher extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (QueueStore.instance.queues.value.first.id != queue.id)
+              ListTile(
+                leading: const Icon(Icons.star_outline_rounded),
+                title: const Text('Hacer principal'),
+                subtitle: const Text(
+                  'Pasa al principio y nunca se borra sola. Las demás se '
+                  'borran si pasa un día sin usarlas',
+                ),
+                onTap: () => Navigator.pop(sheet, 'main'),
+              ),
             ListTile(
               leading: Icon(
                 queue.pinned ? Icons.push_pin : Icons.push_pin_outlined,
@@ -268,7 +281,7 @@ class _QueueSwitcher extends StatelessWidget {
               title: Text(queue.pinned ? 'Soltar cola' : 'Fijar cola'),
               subtitle: Text(
                 queue.pinned
-                    ? 'Vuelve a poder borrarse sola si hay muchas'
+                    ? 'Vuelve a borrarse sola si pasa un día sin usarla'
                     : 'Nunca se borra sola',
               ),
               onTap: () => Navigator.pop(sheet, 'pin'),
@@ -288,7 +301,10 @@ class _QueueSwitcher extends StatelessWidget {
       ),
     );
     if (!context.mounted || choice == null) return;
-    if (choice == 'pin') {
+    if (choice == 'main') {
+      QueueStore.instance.makeMain(queue.id);
+      showNotice(context, '"${queue.name}" es ahora la cola principal.');
+    } else if (choice == 'pin') {
       QueueStore.instance.togglePin(queue.id);
     } else if (choice == 'rename') {
       await _rename(context, queue);
