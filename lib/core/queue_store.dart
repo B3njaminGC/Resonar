@@ -302,10 +302,8 @@ class QueueStore {
     removeStale();
     // La limpieza no espera a que se abra la app: si queda abierta días, las
     // colas secundarias viejas se van igual.
-    _cleaner = Timer.periodic(const Duration(hours: 1), (_) => removeStale());
+    Timer.periodic(const Duration(hours: 1), (_) => removeStale());
   }
-
-  Timer? _cleaner;
 
   /// Saca las colas secundarias que hace mucho que no se usan
   /// (ver [staleQueueIds]).
