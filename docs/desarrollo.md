@@ -69,7 +69,7 @@ permisos ni red:
 | `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos y qué cola sacar al llegar al tope (sin tocar fijadas ni editadas) |
 
 **Lo que no está cubierto** y hay que probar a mano en un teléfono:
-abrir de verdad el instalador de Android al actualizar, que cada origen distinto cree su propia cola, volver a la de una lista ya reproducida y cambiar de cola retomando canción y segundo, la bajada de volumen con videos; reproducción, notificación y pantalla de bloqueo, widgets, permisos, escaneo de
+abrir de verdad el instalador de Android al actualizar, detectar de verdad que otra app graba con el micrófono, que cada origen distinto cree su propia cola, volver a la de una lista ya reproducida y cambiar de cola retomando canción y segundo, la bajada de volumen con videos; reproducción, notificación y pantalla de bloqueo, widgets, permisos, escaneo de
 carpetas reales, lectura de etiquetas, ecualizador, Bluetooth y botones de
 auriculares, el foco de audio (qué pasa cuando entra una notificación o una
 llamada), y la descarga e instalación de actualizaciones.

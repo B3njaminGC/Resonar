@@ -150,4 +150,25 @@ void main() {
       expect(slot.index, equals(7));
     });
   });
+
+  group('shouldResumeAfterRecording', () {
+    test('un audio corto: la música sigue sola', () {
+      expect(shouldResumeAfterRecording(const Duration(seconds: 20)), isTrue);
+    });
+
+    test('justo en el límite todavía sigue', () {
+      expect(shouldResumeAfterRecording(resumeAfterRecordingWithin), isTrue);
+    });
+
+    test('una grabación muy larga: queda en pausa', () {
+      expect(
+        shouldResumeAfterRecording(const Duration(minutes: 11)),
+        isFalse,
+      );
+    });
+
+    test('si no se sabe cuánto duró, sigue', () {
+      expect(shouldResumeAfterRecording(null), isTrue);
+    });
+  });
 }

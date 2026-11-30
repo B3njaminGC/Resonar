@@ -48,6 +48,13 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **La música no se pausaba al grabar un audio.** Para Android, grabar un
+  audio de mensajería es una interrupción más, y la música solo bajaba el
+  volumen. Ahora `MainActivity` avisa cuándo otra app graba con el micrófono
+  (`AudioRecordingCallback`, sin permisos; se ignoran las grabaciones
+  silenciadas y la detección de "Ok Google") y la música se pausa y sigue sola
+  al terminar (hasta 10 minutos de grabación). Las llamadas siguen por su
+  camino de siempre.
 - **Una cola nueva por cada selección de la misma lista.** Cada selección a
   mano se reconocía por las canciones marcadas, así que elegir otras de la
   misma lista abría otra cola. Ahora se reconoce por el origen (la lista, el

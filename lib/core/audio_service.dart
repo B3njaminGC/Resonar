@@ -75,6 +75,16 @@ const Duration resumeAfterInterruptionWithin = Duration(minutes: 2);
 bool shouldResumeAfterInterruption(Duration? lasted) =>
     lasted == null || lasted <= resumeAfterInterruptionWithin;
 
+/// Hasta cuánto puede durar la grabación de otra app (un audio de mensajería)
+/// para que la música arranque sola al terminar. Un audio largo dura minutos;
+/// pasada esta marca la persona seguramente se fue a otra cosa.
+const Duration resumeAfterRecordingWithin = Duration(minutes: 10);
+
+/// Si la música, pausada porque otra app grababa con el micrófono, tiene que
+/// seguir sola cuando la grabación terminó tras [lasted].
+bool shouldResumeAfterRecording(Duration? lasted) =>
+    lasted == null || lasted <= resumeAfterRecordingWithin;
+
 /// Dónde va la próxima canción puesta "a continuación".
 ///
 /// Si se ponen varias seguidas, cada una va **después de la anterior** y no
@@ -306,6 +316,21 @@ class AudioService {
   /// (ver [playNextSlot]).
   int _playNextAnchor = -1;
   int _playNextAhead = 0;
+
+  /// La música se pausó porque otra app empezó a grabar con el micrófono (por
+  /// ejemplo, un audio de mensajería). Mientras sea `true`, al terminar la
+  /// grabación la música sigue sola.
+  bool _pausedByRecording = false;
+  DateTime? _recordingStarted;
+  Timer? _recordingDelay;
+
+  /// Lo que se espera antes de pausar por una grabación: filtra los
+  /// destellos del sistema que no son una persona grabando.
+  static const Duration _recordingGrace = Duration(milliseconds: 300);
+
+  /// Y lo que se espera para seguir cuando termina, para que no pise el
+  /// sonidito de "enviado" de la otra app.
+  static const Duration _recordingResumeDelay = Duration(milliseconds: 800);
 
   /// `true` mientras la música está agachada por una interrupción.
   bool _ducking = false;
@@ -1283,6 +1308,10 @@ class AudioService {
     if (_volumeWatchStarted || !Platform.isAndroid) return;
     _volumeWatchStarted = true;
     _audioChannel.setMethodCallHandler((call) async {
+      if (call.method == 'recording') {
+        _onRecordingChanged(call.arguments == true);
+        return null;
+      }
       if (call.method != 'musicVolumeZero') return null;
       AudioLog.add('el volumen del sistema quedó en cero');
       if (AppSettings.instance.pauseOnZeroVolume && _player.playing) {
@@ -1290,6 +1319,48 @@ class AudioService {
         await _player.pause();
       }
       return null;
+    });
+  }
+
+  /// Otra app empezó o dejó de grabar con el micrófono.
+  ///
+  /// Al mandar un audio, la música tiene que pausarse: si no, se mete en la
+  /// grabación y, con el altavoz, se oye por encima. Antes esto era solo un
+  /// bajón de volumen, porque Android lo avisa como cualquier otra
+  /// interrupción. Las llamadas las maneja el otro camino (siguen igual).
+  void _onRecordingChanged(bool recording) {
+    _recordingDelay?.cancel();
+    if (recording) {
+      _recordingStarted = DateTime.now();
+      AudioLog.add('micrófono: otra app empezó a grabar');
+      _recordingDelay = Timer(_recordingGrace, () async {
+        if (!_player.playing || _pausedByInterruption) return;
+        // Una llamada ya se encarga sola: no hay que retomarla de acá.
+        if (await _isCallActive()) return;
+        if (!_player.playing) return;
+        _pausedByRecording = true;
+        AudioLog.add('pausa: otra app está grabando');
+        await _player.pause();
+      });
+      return;
+    }
+    final lasted = _recordingStarted == null
+        ? null
+        : DateTime.now().difference(_recordingStarted!);
+    _recordingStarted = null;
+    AudioLog.add(
+      'micrófono: terminó la grabación'
+      '${lasted == null ? '' : ' · duró ${lasted.inSeconds} s'}',
+    );
+    if (!_pausedByRecording) return;
+    _pausedByRecording = false;
+    if (!shouldResumeAfterRecording(lasted)) {
+      AudioLog.add('no se retoma sola: la grabación duró ${lasted!.inMinutes} min');
+      return;
+    }
+    _recordingDelay = Timer(_recordingResumeDelay, () {
+      AudioLog.add('sigue la música: terminó la grabación');
+      unawaited(_startPlayback());
     });
   }
 
@@ -1341,6 +1412,7 @@ class AudioService {
     // Si la persona toca play o pausa durante una llamada, manda ella: al
     // colgar no se reanuda nada por las nuestras.
     _pausedByInterruption = false;
+    _pausedByRecording = false;
     if (_player.playing) {
       _lastManualPause = DateTime.now();
       await _player.pause();
@@ -1513,6 +1585,7 @@ class AudioService {
 
   Future<void> pause() {
     _pausedByInterruption = false;
+    _pausedByRecording = false;
     _lastManualPause = DateTime.now();
     return _player.pause();
   }
@@ -1526,6 +1599,7 @@ class AudioService {
   /// así que el play puede llegar antes y encontrarse con la nada.
   Future<void> resume() async {
     _pausedByInterruption = false;
+    _pausedByRecording = false;
     if (_queue.isEmpty) await restoreLastSession();
     await _startPlayback();
   }

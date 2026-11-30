@@ -29,6 +29,17 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 85,
+      title: 'La música se pausa mientras grabás un audio',
+      fixes: [
+        'Al mandar un audio (WhatsApp, Telegram…) la música seguía sonando y '
+            'se metía en la grabación, o se oía por el altavoz. Ahora se '
+            'pausa mientras otra app graba con el micrófono y sigue sola '
+            'cuando terminás. Si vos tocás play o pausa en el medio, mandás '
+            'vos.',
+      ],
+    ),
+    ChangelogEntry(
       build: 84,
       title: 'Una sola cola por cada selección de una lista',
       fixes: [

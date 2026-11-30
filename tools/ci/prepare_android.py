@@ -292,6 +292,7 @@ import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
 import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.media.audiofx.AudioEffect
 import android.net.Uri
 import android.os.Build
@@ -325,9 +326,66 @@ class MainActivity : AudioServiceActivity() {
         }
     }
 
+    private var recordingCallback: AudioManager.AudioRecordingCallback? = null
+
+    /**
+     * Le avisa a la app cuando otra aplicación empieza o deja de grabar con el
+     * micrófono (un audio de mensajería, una nota de voz): ahí la música tiene
+     * que pausarse, para no meterse en la grabación ni oírse por el altavoz.
+     */
+    private fun watchRecording() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val callback = object : AudioManager.AudioRecordingCallback() {
+                override fun onRecordingConfigChanged(
+                    configs: MutableList<AudioRecordingConfiguration>?,
+                ) {
+                    audioChannel?.invokeMethod(
+                        "recording",
+                        isSomeoneRecording(configs ?: mutableListOf()),
+                    )
+                }
+            }
+            audio.registerAudioRecordingCallback(
+                callback,
+                Handler(Looper.getMainLooper()),
+            )
+            recordingCallback = callback
+        } catch (error: Throwable) {
+            // Si el teléfono no deja mirar esto, la música sigue como siempre.
+        }
+    }
+
+    /**
+     * Hay una grabación de verdad en curso. Se descartan las silenciadas y la
+     * detección de "Ok Google" (siempre está escuchando y no es una persona
+     * grabando), porque dejarían la música pausada para siempre.
+     */
+    private fun isSomeoneRecording(
+        configs: List<AudioRecordingConfiguration>,
+    ): Boolean {
+        for (config in configs) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                    config.isClientSilenced
+                ) {
+                    continue
+                }
+                // 1999 es la fuente de la palabra de activación del asistente.
+                if (config.clientAudioSource == 1999) continue
+            } catch (error: Throwable) {
+                // Sin datos del cliente: se cuenta como grabación.
+            }
+            return true
+        }
+        return false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingAction = intent?.getStringExtra(EXTRA_ACTION)
+        watchRecording()
         try {
             contentResolver.registerContentObserver(
                 Settings.System.CONTENT_URI,
@@ -345,6 +403,16 @@ class MainActivity : AudioServiceActivity() {
         } catch (error: Throwable) {
             // Ya estaba dado de baja.
         }
+        try {
+            val callback = recordingCallback
+            if (callback != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                (getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+                    .unregisterAudioRecordingCallback(callback)
+            }
+        } catch (error: Throwable) {
+            // Ya estaba dado de baja.
+        }
+        recordingCallback = null
         audioChannel = null
         super.onDestroy()
     }
