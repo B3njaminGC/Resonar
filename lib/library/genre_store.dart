@@ -66,6 +66,36 @@ class GenreStore extends ChangeNotifier {
     _setDefs(defs);
   }
 
+  /// Los géneros propios como texto ("CÓDIGO\tNombre"), para la copia de
+  /// seguridad.
+  List<String> get defsAsText => [
+    for (final def in _defs) '${def.code}\t${def.name}',
+  ];
+
+  /// Las asignaciones manuales (ruta → género), para la copia de seguridad.
+  Map<String, String> get assignedPaths => Map<String, String>.of(_assigned);
+
+  /// Suma géneros y asignaciones de una copia de seguridad: los géneros que ya
+  /// existen no se duplican y las asignaciones de la copia pisan las iguales.
+  Future<void> restoreFrom({
+    required List<String> defs,
+    required Map<String, String> assigned,
+  }) async {
+    final merged = List<GenreDef>.of(_defs);
+    for (final item in defs) {
+      final cut = item.indexOf('\t');
+      final code = cut < 0 ? '' : item.substring(0, cut).trim();
+      final name = (cut < 0 ? item : item.substring(cut + 1)).trim();
+      if (name.isEmpty) continue;
+      if (merged.any((def) => genreKey(def.name) == genreKey(name))) continue;
+      merged.add(GenreDef(name: name, code: code));
+    }
+    _assigned = {..._assigned, ...assigned};
+    _setDefs(merged);
+    await _save();
+    notifyListeners();
+  }
+
   void _setDefs(List<GenreDef> defs) {
     _defs = List<GenreDef>.unmodifiable(defs);
     _byName = {for (final def in defs) genreKey(def.name): def};

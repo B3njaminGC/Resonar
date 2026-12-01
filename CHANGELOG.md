@@ -10,6 +10,19 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Que Android no corte la música.** Permiso
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, canal nativo `resonar/system`,
+  aviso de una sola vez al abrir la app y estado/atajo en Ajustes → Sonido.
+- **Nivelar volumen entre canciones.** `MainActivity` decodifica unos 20 s
+  del medio de la canción (`MediaCodec`) y mide su RMS en dBFS; la medida se
+  guarda por canción (caja `loudness`). La canción que suena se baja hasta
+  -14 dBFS si es más fuerte (nunca sube ni baja más de 12 dB); se multiplica
+  con el agachado por notificaciones en `_applyVolume`. Se puede apagar en
+  Ajustes → Sonido.
+- **Copia de seguridad.** Ajustes → Copia de seguridad guarda en un archivo
+  JSON (`BackupData`) las listas, favoritas, géneros propios y asignados y
+  ajustes (sin cola ni estado de sesión), y los restaura: las listas con el
+  mismo nombre se reemplazan, favoritas y géneros se suman.
 - **Eliminar canciones del dispositivo.** Opción "Eliminar del dispositivo"
   en el menú de la canción y en el de la selección múltiple, con confirmación
   propia (es irreversible). `MainActivity` borra el archivo directamente y,

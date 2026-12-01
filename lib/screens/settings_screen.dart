@@ -21,6 +21,7 @@ import 'support_screen.dart';
 import '../theme/accent.dart';
 import '../theme/notice.dart';
 import 'audio_log_screen.dart';
+import 'settings_extras.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -355,6 +356,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: Column(
               children: [
+                const LevelVolumeTile(),
+                const BatteryTile(),
                 ListTile(
                   leading: Icon(Icons.equalizer, color: context.accent),
                   title: const Text('Ecualizador'),
@@ -489,6 +492,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const Divider(height: 40),
+          _sectionTitle('COPIA DE SEGURIDAD'),
+          const SizedBox(height: 8),
+          const BackupCard(),
+          const SizedBox(height: 16),
           _sectionTitle('ACERCA DE'),
           const SizedBox(height: 8),
           Card(

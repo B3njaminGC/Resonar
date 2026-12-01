@@ -112,6 +112,32 @@ class AppSettings {
   Future<void> setLastSeenChangelogBuild(int value) =>
       _box.put('last_seen_changelog', value);
 
+  /// Valores crudos de [keys] (los que existan), para la copia de seguridad.
+  Map<String, Object?> rawValues(Iterable<String> keys) => {
+    for (final key in keys)
+      if (_box.containsKey(key)) key: _box.get(key) as Object?,
+  };
+
+  /// Guarda valores crudos de una copia de seguridad.
+  Future<void> restoreRaw(Map<String, Object?> values) async {
+    for (final entry in values.entries) {
+      await _box.put(entry.key, entry.value);
+    }
+  }
+
+  /// Nivelar el volumen entre canciones: baja las que suenan mucho más fuerte
+  /// que el resto.
+  bool get levelVolume => _box.get('level_volume', defaultValue: true) == true;
+
+  Future<void> setLevelVolume(bool value) => _box.put('level_volume', value);
+
+  /// Ya se le preguntó una vez si quiere que Android no corte la música.
+  bool get batteryPromptShown =>
+      _box.get('battery_prompt_shown', defaultValue: false) == true;
+
+  Future<void> setBatteryPromptShown(bool value) =>
+      _box.put('battery_prompt_shown', value);
+
   /// Pausar cuando el volumen de multimedia llega a cero.
   bool get pauseOnZeroVolume =>
       _box.get('pause_on_zero_volume', defaultValue: true) == true;

@@ -10,8 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/app_settings.dart';
 import 'core/artwork_cache.dart';
 import 'core/header_visibility.dart';
+import 'core/loudness.dart';
 import 'core/audio_service.dart';
 import 'core/audio_outputs.dart';
+import 'core/battery_exemption.dart';
 import 'core/widget_bridge.dart';
 import 'core/widgets/mini_player.dart';
 import 'features/local/library_screen.dart';
@@ -43,6 +45,7 @@ Future<void> main() async {
   await FavoritesRepository.instance.init();
   await GenreStore.instance.init();
   await PlayStats.instance.init();
+  await LoudnessStore.instance.init();
   try {
     await PlaylistService.initialize();
   } catch (error, stackTrace) {
@@ -221,6 +224,8 @@ class _MainContainerState extends State<MainContainer>
     await ChangelogScreen.showIfJustUpdated(context);
     if (!mounted) return;
     await checkForUpdateOnLaunch(context);
+    if (!mounted) return;
+    await askBatteryExemptionOnce(context);
   }
 
   /// Atajo pedido desde un widget de la pantalla de inicio.

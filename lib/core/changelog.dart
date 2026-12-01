@@ -29,6 +29,20 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 92,
+      title: 'Listo para viajar: batería, volumen parejo y copia de seguridad',
+      news: [
+        'Que no se corte la música: la app le pide a Android (una sola vez, '
+            'y también en Ajustes) que no la duerma con la pantalla apagada. '
+            'En un viaje largo evita que la música se detenga sola.',
+        'Nivelar volumen entre canciones: las que suenan mucho más fuerte que '
+            'el resto se bajan para que no haya saltos. Cada canción se mide '
+            'la primera vez que suena; se puede apagar en Ajustes → Sonido.',
+        'Copia de seguridad en Ajustes: guarda en un archivo tus listas, '
+            'favoritas, géneros y ajustes, y los restaura cuando quieras.',
+      ],
+    ),
+    ChangelogEntry(
       build: 91,
       title: 'Barra lateral: más fácil de agarrar y sin deslizarse sola',
       fixes: [

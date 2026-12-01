@@ -12,6 +12,7 @@ import '../library/track_index.dart';
 import '../theme/app_theme.dart';
 import 'app_settings.dart';
 import 'audio_log.dart';
+import 'loudness.dart';
 import 'artwork_cache.dart';
 import 'equalizer.dart';
 import 'player_handler.dart';
@@ -268,6 +269,12 @@ class AudioService {
   /// Último volumen que se le pasó al reproductor.
   double _lastVolume = 1.0;
 
+  /// Ganancia de la canción que suena, para nivelar el volumen entre
+  /// canciones (1.0 = sin tocar). Se multiplica con el agachado.
+  double _trackGain = 1.0;
+  Timer? _gainRamp;
+  String? _levelingPath;
+
   /// `true` si la pausa actual la pidió una interrupción y no la persona.
   bool _pausedByInterruption = false;
 
@@ -394,7 +401,7 @@ class AudioService {
   /// partir de la posición; se quitó porque si ese cálculo quedaba clavado en
   /// un valor bajo la música seguía corriendo sin que se oyera nada.
   Future<void> _applyVolume({bool force = false}) async {
-    final target = _duckFactor.clamp(0.0, 1.0);
+    final target = (_duckFactor * _trackGain).clamp(0.0, 1.0);
     // Volver exactamente a 1.0 importa: con el umbral solo, quedaría en 0,99.
     final snapBack = target == 1.0 && _lastVolume != 1.0;
     // Durante una rampa los pasos son chicos a propósito y el umbral los
@@ -753,10 +760,66 @@ class AudioService {
     if (index == null || index < 0 || index >= _queue.length) return;
     _currentIndex = index;
     _publishCurrent();
+    unawaited(_levelCurrentTrack());
     final settings = AppSettings.instance;
     if (index != settings.lastIndex) {
       unawaited(settings.saveSession(index: index, positionMs: 0));
     }
+  }
+
+  // ---------------------------------------------- nivelar el volumen
+
+  /// Vuelve a calcular la ganancia (por ejemplo, al prender o apagar el ajuste).
+  void relevel() => unawaited(_levelCurrentTrack());
+
+  /// Nivela el volumen de la canción que suena: si es mucho más fuerte que lo
+  /// normal, la baja. La sonoridad se mide la primera vez (unos instantes) y
+  /// queda guardada; también se mide la siguiente para que ya esté lista.
+  Future<void> _levelCurrentTrack() async {
+    final file = currentFile;
+    if (file == null) return;
+    _levelingPath = file.path;
+    if (!AppSettings.instance.levelVolume) {
+      _glideGain(1.0);
+      return;
+    }
+    final store = LoudnessStore.instance;
+    final db = await store.loudnessOf(file);
+    if (_levelingPath != file.path) return; // ya cambió de canción
+    final gain = db == null ? 1.0 : gainForLoudness(db);
+    if ((gain - _trackGain).abs() > 0.03) {
+      AudioLog.add(
+        db == null
+            ? 'nivelar: no se pudo medir, sin cambios'
+            : 'nivelar: ${db.toStringAsFixed(1)} dB → volumen '
+                  '${(gain * 100).round()}%',
+      );
+    }
+    _glideGain(gain);
+    final next = _currentIndex + 1;
+    if (next < _queue.length) unawaited(store.loudnessOf(_queue[next]));
+  }
+
+  /// Lleva la ganancia a [target] de a poco, para que el cambio no se note.
+  void _glideGain(double target) {
+    _gainRamp?.cancel();
+    final from = _trackGain;
+    if ((target - from).abs() < 0.01) {
+      _trackGain = target;
+      return;
+    }
+    const steps = 10;
+    var step = 0;
+    _gainRamp = Timer.periodic(const Duration(milliseconds: 50), (timer) {
+      step++;
+      if (step >= steps) {
+        timer.cancel();
+        _trackGain = target;
+      } else {
+        _trackGain = from + (target - from) * step / steps;
+      }
+      unawaited(_applyVolume(force: true));
+    });
   }
 
   // ------------------------------------------------------------ sesión

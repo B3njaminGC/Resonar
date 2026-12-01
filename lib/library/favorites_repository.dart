@@ -32,6 +32,20 @@ class FavoritesRepository {
     _publish();
   }
 
+  /// Ruta → momento en que se hizo favorita, para la copia de seguridad.
+  Map<String, int> get entries => {
+    for (final key in _box.keys.whereType<String>())
+      key: (_box.get(key) as num?)?.toInt() ?? 0,
+  };
+
+  /// Suma favoritas de una copia de seguridad.
+  Future<void> restoreAll(Map<String, int> restored) async {
+    for (final entry in restored.entries) {
+      if (!_box.containsKey(entry.key)) await _box.put(entry.key, entry.value);
+    }
+    _publish();
+  }
+
   /// Saca de favoritas canciones que ya no existen.
   Future<void> removeAll(Iterable<String> removed) async {
     for (final path in removed) {

@@ -28,6 +28,7 @@ PERMISSIONS = [
     ("android.permission.POST_NOTIFICATIONS", ""),
     ("android.permission.REQUEST_INSTALL_PACKAGES", ""),
     ("android.permission.MODIFY_AUDIO_SETTINGS", ""),
+    ("android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", ""),
 ]
 
 UNUSED_PERMISSIONS = [
@@ -295,7 +296,15 @@ import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
 import android.media.audiofx.AudioEffect
 import android.content.ContentUris
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.media.MediaScannerConnection
+import android.os.PowerManager
+import java.nio.ByteOrder
+import java.util.concurrent.Executors
+import kotlin.math.log10
+import kotlin.math.sqrt
 import android.net.Uri
 import android.provider.MediaStore
 import android.os.Build
@@ -460,6 +469,39 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
         }
+        // Ahorro de batería: que Android no corte la música en segundo plano.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, SYSTEM_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "batteryExempt" -> result.success(isBatteryExempt())
+                    "requestBatteryExemption" ->
+                        try {
+                            requestBatteryExemption()
+                            result.success(true)
+                        } catch (error: Throwable) {
+                            result.error("battery", error.toString(), null)
+                        }
+                    else -> result.notImplemented()
+                }
+            }
+        // Medir qué tan fuerte suena una canción, para nivelar el volumen.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LOUDNESS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "measure" -> {
+                        val path = call.argument<String>("path") ?: ""
+                        loudnessExecutor.execute {
+                            val db = try {
+                                measureLoudnessDb(path)
+                            } catch (error: Throwable) {
+                                null
+                            }
+                            runOnUiThread { result.success(db) }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         // Borrar canciones del dispositivo.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FILES_CHANNEL)
             .setMethodCallHandler { call, result ->
@@ -491,6 +533,147 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun isBatteryExempt(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        return power.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    /** Le pide a Android que no restrinja la batería de esta app. */
+    private fun requestBatteryExemption() {
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:" + packageName)),
+            )
+        } catch (error: Throwable) {
+            // Si el teléfono no tiene ese diálogo, se abre la lista general.
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+    }
+
+    private val loudnessExecutor = Executors.newSingleThreadExecutor()
+
+    /**
+     * Sonoridad (RMS, en dBFS) de unos 20 segundos del medio de la canción,
+     * decodificados a PCM. Devuelve null si no se pudo medir.
+     */
+    private fun measureLoudnessDb(path: String): Double? {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        try {
+            extractor.setDataSource(path)
+            var trackIndex = -1
+            var format: MediaFormat? = null
+            for (i in 0 until extractor.trackCount) {
+                val candidate = extractor.getTrackFormat(i)
+                val mime = candidate.getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    trackIndex = i
+                    format = candidate
+                    break
+                }
+            }
+            if (trackIndex < 0 || format == null) return null
+            extractor.selectTrack(trackIndex)
+            val durationUs =
+                if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                    format.getLong(MediaFormat.KEY_DURATION)
+                } else {
+                    0L
+                }
+            if (durationUs > 60000000L) {
+                extractor.seekTo(durationUs / 3, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            }
+            val decoder = MediaCodec.createDecoderByType(
+                format.getString(MediaFormat.KEY_MIME) ?: return null,
+            )
+            codec = decoder
+            decoder.configure(format, null, null, 0)
+            decoder.start()
+
+            val info = MediaCodec.BufferInfo()
+            var sumSquares = 0.0
+            var count = 0L
+            var inputDone = false
+            var outputDone = false
+            var floatSamples = false
+            var firstPts = -1L
+            val deadline = System.currentTimeMillis() + 8000
+            while (!outputDone && System.currentTimeMillis() < deadline) {
+                if (!inputDone) {
+                    val inIndex = decoder.dequeueInputBuffer(10000)
+                    if (inIndex >= 0) {
+                        val buffer = decoder.getInputBuffer(inIndex)
+                        val size = if (buffer == null) -1 else extractor.readSampleData(buffer, 0)
+                        if (size < 0) {
+                            decoder.queueInputBuffer(
+                                inIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM,
+                            )
+                            inputDone = true
+                        } else {
+                            decoder.queueInputBuffer(inIndex, 0, size, extractor.sampleTime, 0)
+                            extractor.advance()
+                        }
+                    }
+                }
+                val outIndex = decoder.dequeueOutputBuffer(info, 10000)
+                if (outIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    val out = decoder.outputFormat
+                    floatSamples = out.containsKey("pcm-encoding") &&
+                        out.getInteger("pcm-encoding") == 4
+                } else if (outIndex >= 0) {
+                    if (info.size > 0) {
+                        val buffer = decoder.getOutputBuffer(outIndex)
+                        if (buffer != null) {
+                            buffer.position(info.offset)
+                            buffer.limit(info.offset + info.size)
+                            buffer.order(ByteOrder.nativeOrder())
+                            if (floatSamples) {
+                                val samples = buffer.asFloatBuffer()
+                                while (samples.hasRemaining()) {
+                                    val s = samples.get().toDouble()
+                                    sumSquares += s * s
+                                    count++
+                                }
+                            } else {
+                                val samples = buffer.asShortBuffer()
+                                while (samples.hasRemaining()) {
+                                    val s = samples.get().toDouble() / 32768.0
+                                    sumSquares += s * s
+                                    count++
+                                }
+                            }
+                        }
+                        if (firstPts < 0) firstPts = info.presentationTimeUs
+                        if (info.presentationTimeUs - firstPts > 20000000L) outputDone = true
+                    }
+                    decoder.releaseOutputBuffer(outIndex, false)
+                    if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        outputDone = true
+                    }
+                }
+            }
+            // Menos de un segundo de audio no dice nada confiable.
+            if (count < 44100) return null
+            val rms = sqrt(sumSquares / count)
+            if (rms <= 0.0) return null
+            return 20.0 * log10(rms)
+        } catch (error: Throwable) {
+            return null
+        } finally {
+            try {
+                codec?.stop()
+            } catch (error: Throwable) {
+            }
+            try {
+                codec?.release()
+            } catch (error: Throwable) {
+            }
+            extractor.release()
+        }
     }
 
     private var pendingDelete: MethodChannel.Result? = null
@@ -658,6 +841,8 @@ class MainActivity : AudioServiceActivity() {
         const val AUDIO_CHANNEL = "resonar/audio"
         const val UPDATE_CHANNEL = "resonar/update"
         const val FILES_CHANNEL = "resonar/files"
+        const val SYSTEM_CHANNEL = "resonar/system"
+        const val LOUDNESS_CHANNEL = "resonar/loudness"
         const val REQ_DELETE = 4711
         const val EXTRA_ACTION = "resonar_action"
         const val PREFS = "resonar_widget"
