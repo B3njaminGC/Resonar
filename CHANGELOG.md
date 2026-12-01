@@ -69,6 +69,12 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **La barra lateral de Canciones seguía bajando sola al arrastrarla.** El
+  gesto da la posición del dedo relativa al tirador, y el tirador se mueve en
+  cada salto, así que la cuenta se desfasaba y se realimentaba. Ahora se mide
+  el dedo contra la pantalla y se recuerda dónde agarró el tirador.
+  Además el tirador es más grueso (8 px, 12 al arrastrar), con zona de agarre
+  de 56 px de ancho y mínimo 64 px de alto.
 - **La música arrancaba sola sin conectar nada.** El ajuste "Seguir al
   conectar auriculares" contaba como conexión cualquier salida nueva, aunque
   fuera una señal de sistema (por ejemplo el canal bluetooth de llamadas, que

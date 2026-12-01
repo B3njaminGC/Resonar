@@ -33,22 +33,22 @@ double thumbExtentFor({
   required double track,
   required double viewport,
   required double content,
-  double min = 52,
+  double min = 64,
 }) {
   if (content <= 0) return track;
   return (track * viewport / content).clamp(min, track);
 }
 
-/// A qué posición de la lista (0 a 1) corresponde el dedo en [dy], dentro de
-/// una pista de [track] con un tirador de [thumb] (el dedo queda al centro).
-double fractionFromDrag({
-  required double dy,
+/// A qué posición de la lista (0 a 1) corresponde un tirador de [thumb] cuyo
+/// borde de arriba está en [thumbTop], dentro de una pista de [track].
+double fractionForThumbTop({
+  required double thumbTop,
   required double track,
   required double thumb,
 }) {
   final free = track - thumb;
   if (free <= 0) return 0;
-  return ((dy - thumb / 2) / free).clamp(0.0, 1.0);
+  return (thumbTop / free).clamp(0.0, 1.0);
 }
 
 /// Número de fila que está arriba de todo con [offset].
@@ -92,11 +92,18 @@ class _FastScrollbarState extends State<FastScrollbar> {
   bool _dragging = false;
   Timer? _hide;
 
+  /// Dónde agarró el dedo al tirador (desde su borde de arriba), y dónde
+  /// empieza la pista en la pantalla. Se guardan al empezar el arrastre:
+  /// mientras se arrastra, el tirador se mueve, y medir el dedo contra algo
+  /// que se mueve hace que la lista se vaya sola hacia abajo.
+  double _grab = 0;
+  double _trackTop = 0;
+
   void _show() {
     _hide?.cancel();
     if (!_visible) setState(() => _visible = true);
     if (!_dragging) {
-      _hide = Timer(const Duration(milliseconds: 1500), () {
+      _hide = Timer(const Duration(milliseconds: 2500), () {
         if (mounted && !_dragging) setState(() => _visible = false);
       });
     }
@@ -158,9 +165,16 @@ class _FastScrollbarState extends State<FastScrollbar> {
     );
     final accent = context.accent;
 
-    void jumpTo(double dy) {
-      final target = fractionFromDrag(dy: dy, track: track, thumb: thumb) * max;
-      controller.jumpTo(target);
+    // El dedo se mide siempre contra la pantalla (`globalPosition`), no
+    // contra el tirador: éste se mueve con cada salto y la posición local que
+    // trae el gesto queda desfasada, lo que hacía que la lista siguiera
+    // bajando sola.
+    void jumpTo(double fingerGlobalY) {
+      final thumbTop = fingerGlobalY - _trackTop - _grab;
+      controller.jumpTo(
+        fractionForThumbTop(thumbTop: thumbTop, track: track, thumb: thumb) *
+            max,
+      );
     }
 
     return IgnorePointer(
@@ -172,7 +186,7 @@ class _FastScrollbarState extends State<FastScrollbar> {
           children: [
             if (_dragging)
               Positioned(
-                right: 44,
+                right: 64,
                 top: (top + thumb / 2 - 28).clamp(0.0, track - 56),
                 child: Container(
                   constraints: const BoxConstraints(minWidth: 56),
@@ -201,12 +215,17 @@ class _FastScrollbarState extends State<FastScrollbar> {
               top: top,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onVerticalDragStart: (_) {
+                onVerticalDragStart: (details) {
                   _hide?.cancel();
+                  final box = context.findRenderObject();
+                  _trackTop = box is RenderBox
+                      ? box.localToGlobal(Offset.zero).dy
+                      : 0;
+                  _grab = details.globalPosition.dy - _trackTop - top;
                   setState(() => _dragging = true);
                 },
                 onVerticalDragUpdate: (details) =>
-                    jumpTo(top + details.localPosition.dy),
+                    jumpTo(details.globalPosition.dy),
                 onVerticalDragEnd: (_) {
                   setState(() => _dragging = false);
                   _show();
@@ -217,14 +236,14 @@ class _FastScrollbarState extends State<FastScrollbar> {
                 },
                 // Zona de agarre ancha; la rayita que se ve es más finita.
                 child: SizedBox(
-                  width: 36,
+                  width: 56,
                   height: thumb,
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      width: _dragging ? 8 : 5,
+                      width: _dragging ? 12 : 8,
                       height: thumb - 8,
-                      margin: const EdgeInsets.only(right: 3),
+                      margin: const EdgeInsets.only(right: 4),
                       decoration: BoxDecoration(
                         color: accent.withValues(alpha: _dragging ? 1 : 0.7),
                         borderRadius: BorderRadius.circular(4),

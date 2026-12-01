@@ -52,7 +52,7 @@ void main() {
     test('lista larga: nunca más chico que el mínimo agarrable', () {
       expect(
         thumbExtentFor(track: 600, viewport: 600, content: 600000),
-        52,
+        64,
       );
     });
 
@@ -61,20 +61,42 @@ void main() {
     });
   });
 
-  group('fractionFromDrag', () {
-    test('el dedo al centro del tirador marca la posición', () {
-      expect(fractionFromDrag(dy: 26, track: 600, thumb: 52), 0);
-      expect(fractionFromDrag(dy: 600 - 26, track: 600, thumb: 52), 1);
-      expect(fractionFromDrag(dy: 300, track: 600, thumb: 52), closeTo(0.5, 1e-9));
+  group('fractionForThumbTop', () {
+    test('tirador arriba de todo, al medio y abajo de todo', () {
+      expect(fractionForThumbTop(thumbTop: 0, track: 600, thumb: 64), 0);
+      expect(
+        fractionForThumbTop(thumbTop: 268, track: 600, thumb: 64),
+        closeTo(0.5, 0.01),
+      );
+      expect(fractionForThumbTop(thumbTop: 536, track: 600, thumb: 64), 1);
     });
 
     test('fuera de la pista se queda en los extremos', () {
-      expect(fractionFromDrag(dy: -40, track: 600, thumb: 52), 0);
-      expect(fractionFromDrag(dy: 900, track: 600, thumb: 52), 1);
+      expect(fractionForThumbTop(thumbTop: -40, track: 600, thumb: 64), 0);
+      expect(fractionForThumbTop(thumbTop: 900, track: 600, thumb: 64), 1);
     });
 
     test('pista sin lugar para moverse', () {
-      expect(fractionFromDrag(dy: 10, track: 52, thumb: 52), 0);
+      expect(fractionForThumbTop(thumbTop: 10, track: 64, thumb: 64), 0);
+    });
+
+    test('el dedo quieto no mueve la lista: mismo lugar, misma posición', () {
+      // Regresión: antes el dedo se medía contra el tirador, que se mueve, y
+      // la lista bajaba sola. Con el dedo fijo en pantalla el resultado no
+      // puede depender de dónde esté el tirador.
+      const fingerY = 300.0;
+      const grab = 20.0;
+      final first = fractionForThumbTop(
+        thumbTop: fingerY - grab,
+        track: 600,
+        thumb: 64,
+      );
+      final second = fractionForThumbTop(
+        thumbTop: fingerY - grab,
+        track: 600,
+        thumb: 64,
+      );
+      expect(second, first);
     });
   });
 

@@ -29,6 +29,18 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 91,
+      title: 'Barra lateral: más fácil de agarrar y sin deslizarse sola',
+      fixes: [
+        'Al arrastrar la barra de Canciones, la lista seguía bajando sola. '
+            'Era un error de cuenta: se medía el dedo contra el tirador, que '
+            'se mueve en cada salto. Ahora el tirador queda siempre bajo el '
+            'dedo.',
+        'El tirador es más grueso y tiene una zona de agarre más ancha y '
+            'más alta, y se queda visible un poco más.',
+      ],
+    ),
+    ChangelogEntry(
       build: 90,
       title: 'Eliminar canciones del dispositivo y barra para recorrer la lista',
       news: [
