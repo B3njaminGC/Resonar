@@ -10,6 +10,14 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Cola: "Guardar como lista" solo si no es ya una lista.**
+  `playlistMatching` compara las canciones de la cola (como conjunto, sin
+  importar el orden) con cada lista guardada; si coincide, en su lugar se
+  muestra "Lista: nombre". Se actualiza solo al cambiar las listas.
+- **Cola: cuánto falta.** `queueProgressText` arma la línea: canciones que
+  faltan y tiempo hasta terminar (sin bucle) o hasta dar la vuelta (repetir
+  cola); con repetir una canción lo dice. Las duraciones salen de
+  `PlaylistDurations`; hasta leerlas solo se muestra la cuenta.
 - **Canciones repetidas.** Ajustes → Biblioteca → Canciones repetidas
   (`DuplicatesScreen`). `DuplicateScanner` mira el peso de todos los archivos
   y las duraciones de los sospechosos; `findDuplicateGroups` junta como la

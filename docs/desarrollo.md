@@ -68,6 +68,7 @@ permisos ni red:
 | `playlist_stats_test.dart` | datos del encabezado de una lista: cantidad, duración, géneros y portada |
 | `fast_scrollbar_test.dart` | cuentas de la barra lateral: letra, posición, tirador y arrastre |
 | `song_deleter_test.dart` | cómo se le cuenta a la persona el resultado de un borrado |
+| `queue_info_test.dart` | cola: qué lista es y el texto de cuánto falta |
 | `duplicates_test.dart` | detección de repetidas (peso, nombre+duración, versiones distintas, quién se queda), listas sin repetir |
 | `backup_test.dart` | copia de seguridad: ida y vuelta, archivos ajenos o rotos, ajustes permitidos |
 | `loudness_test.dart` | cuánto se baja una canción según su sonoridad |
@@ -76,7 +77,7 @@ permisos ni red:
 | `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos y qué cola sacar al llegar al tope (sin tocar fijadas ni editadas) |
 
 **Lo que no está cubierto** y hay que probar a mano en un teléfono:
-abrir de verdad el instalador de Android al actualizar, detectar de verdad que otra app graba con el micrófono, la pantalla de repetidas y el borrado real de copias, medir la sonoridad real de una canción con el decodificador de Android, el diálogo de ahorro de batería, que el borrado de canciones borre de verdad (archivo, diálogo de Android), que cada lista tenga una sola cola, que se borren las colas secundarias viejas, que el menú de la canción se abra al mantener apretado, volver a la de una lista ya reproducida y cambiar de cola retomando canción y segundo, la bajada de volumen con videos; reproducción, notificación y pantalla de bloqueo, widgets, permisos, escaneo de
+abrir de verdad el instalador de Android al actualizar, detectar de verdad que otra app graba con el micrófono, cómo se ve la línea de la cola, la pantalla de repetidas y el borrado real de copias, medir la sonoridad real de una canción con el decodificador de Android, el diálogo de ahorro de batería, que el borrado de canciones borre de verdad (archivo, diálogo de Android), que cada lista tenga una sola cola, que se borren las colas secundarias viejas, que el menú de la canción se abra al mantener apretado, volver a la de una lista ya reproducida y cambiar de cola retomando canción y segundo, la bajada de volumen con videos; reproducción, notificación y pantalla de bloqueo, widgets, permisos, escaneo de
 carpetas reales, lectura de etiquetas, ecualizador, Bluetooth y botones de
 auriculares, el foco de audio (qué pasa cuando entra una notificación o una
 llamada), y la descarga e instalación de actualizaciones.

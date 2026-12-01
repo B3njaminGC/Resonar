@@ -1,11 +1,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../../core/audio_service.dart';
+import '../../core/queue_info.dart';
 import '../../core/queue_store.dart';
 import '../../core/widgets/track_artwork.dart';
+import '../../library/playlist_stats.dart';
 import '../../library/track_index.dart';
+import 'playlist_service.dart';
 import 'playlist_transfer.dart';
 import '../../theme/accent.dart';
 import '../../theme/notice.dart';
@@ -149,12 +154,7 @@ class _Queue extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
               child: Row(
                 children: [
-                  TextButton.icon(
-                    onPressed: () =>
-                        showSaveQueueAsPlaylistDialog(context, files),
-                    icon: const Icon(Icons.playlist_add),
-                    label: const Text('Guardar como lista'),
-                  ),
+                  Flexible(child: _SaveAsListButton(files: files)),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Exportar cola como .m3u',
@@ -166,10 +166,160 @@ class _Queue extends StatelessWidget {
                 ],
               ),
             ),
+            if (currentIndex != null)
+              _QueueProgress(
+                files: files,
+                audio: audio,
+                index: currentIndex,
+              ),
             Expanded(child: list),
           ],
         );
       },
+    );
+  }
+}
+
+/// "Guardar como lista", pero solo si esas canciones juntas no son ya una
+/// lista: si lo son, dice cuál.
+class _SaveAsListButton extends StatelessWidget {
+  const _SaveAsListButton({required this.files});
+
+  final List<File> files;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Hive.isBoxOpen(PlaylistService.boxName)) return _saveButton(context);
+    return ValueListenableBuilder<Box<List>>(
+      valueListenable: Hive.box<List>(PlaylistService.boxName).listenable(),
+      builder: (context, box, _) {
+        final playlists = <String, List<String>>{
+          for (final key in box.keys.whereType<String>())
+            key: (box.get(key) ?? const <Object?>[]).whereType<String>().toList(),
+        };
+        final match = playlistMatching(
+          [for (final file in files) file.path],
+          playlists,
+        );
+        if (match == null) return _saveButton(context);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.queue_music, size: 20, color: context.accent),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  'Lista: $match',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _saveButton(BuildContext context) => TextButton.icon(
+    onPressed: () => showSaveQueueAsPlaylistDialog(context, files),
+    icon: const Icon(Icons.playlist_add),
+    label: const Text('Guardar como lista'),
+  );
+}
+
+/// Cuántas canciones faltan para terminar la cola (o dar la vuelta) y cuánto
+/// tiempo es.
+class _QueueProgress extends StatefulWidget {
+  const _QueueProgress({
+    required this.files,
+    required this.audio,
+    required this.index,
+  });
+
+  final List<File> files;
+  final AudioService audio;
+  final int index;
+
+  @override
+  State<_QueueProgress> createState() => _QueueProgressState();
+}
+
+class _QueueProgressState extends State<_QueueProgress> {
+  @override
+  void initState() {
+    super.initState();
+    _loadDurations();
+  }
+
+  @override
+  void didUpdateWidget(_QueueProgress old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.files, widget.files)) _loadDurations();
+  }
+
+  /// Las duraciones se leen una vez y se guardan; hasta entonces la línea
+  /// muestra solo cuántas canciones faltan.
+  Future<void> _loadDurations() async {
+    await PlaylistDurations.load([for (final file in widget.files) file.path]);
+    if (mounted) setState(() {});
+  }
+
+  String? _text(LoopMode loop) {
+    final files = widget.files;
+    final index = widget.index;
+    if (index < 0 || index >= files.length) return null;
+    final player = widget.audio.player;
+    final currentTotal =
+        player.duration ?? PlaylistDurations.totalOf([files[index].path]);
+    final currentRemaining = currentTotal == null
+        ? null
+        : (currentTotal - player.position).isNegative
+        ? Duration.zero
+        : currentTotal - player.position;
+    final following = PlaylistDurations.totalOf([
+      for (final file in files.skip(index + 1)) file.path,
+    ]);
+    return queueProgressText(
+      length: files.length,
+      index: index,
+      loop: loop,
+      timeLeft: queueTimeLeft(
+        currentRemaining: currentRemaining,
+        followingTotal: following,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<LoopMode>(
+      valueListenable: widget.audio.loopNotifier,
+      builder: (context, loop, _) => StreamBuilder<int>(
+        // Se actualiza cada 15 s: alcanza para minutos y no redibuja de más.
+        stream: widget.audio.player.positionStream
+            .map((position) => position.inSeconds ~/ 15)
+            .distinct(),
+        builder: (context, _) {
+          final text = _text(loop);
+          if (text == null) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Colors.grey,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

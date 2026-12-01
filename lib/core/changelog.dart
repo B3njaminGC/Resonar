@@ -29,6 +29,20 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 95,
+      title: 'La cola te cuenta cuánto falta',
+      news: [
+        'En la cola, "Guardar como lista" solo aparece si esas canciones '
+            'juntas todavía no son una lista. Si ya lo son, dice cuál '
+            '("Lista: Gym"). Mezclar no cambia qué lista es; si agregás o '
+            'sacás canciones, vuelve a aparecer.',
+        'Debajo, una línea cuenta cuánto falta: "Faltan 8 canciones · termina '
+            'en 31 min". Con repetir cola: "Faltan 8 canciones para dar la '
+            'vuelta · vuelve a empezar en 31 min". Con repetir una canción: '
+            '"Repitiendo esta canción".',
+      ],
+    ),
+    ChangelogEntry(
       build: 94,
       title: 'Canciones repetidas',
       news: [
