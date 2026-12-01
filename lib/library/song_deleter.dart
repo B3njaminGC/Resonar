@@ -23,9 +23,24 @@ class SongDeleter {
 
   /// Saca de la app todo rastro de canciones que ya no existen: biblioteca,
   /// favoritas, listas y cola.
-  static Future<void> forget(List<String> deleted) async {
+  ///
+  /// [replacements] (copia → canción que se queda) es para cuando lo que se
+  /// borra son copias de una canción: las listas y favoritas pasan a la que
+  /// queda en vez de perderla.
+  static Future<void> forget(
+    List<String> deleted, {
+    Map<String, String> replacements = const {},
+  }) async {
     if (deleted.isEmpty) return;
     try {
+      final swaps = {
+        for (final path in deleted)
+          if (replacements[path] != null) path: replacements[path]!,
+      };
+      if (swaps.isNotEmpty) {
+        await PlaylistService().replacePathsEverywhere(swaps);
+        await FavoritesRepository.instance.carryOver(swaps);
+      }
       await AudioService().removePathsFromQueue(deleted.toSet());
       await LibraryRepository.instance.removePaths(deleted);
       await FavoritesRepository.instance.removeAll(deleted);

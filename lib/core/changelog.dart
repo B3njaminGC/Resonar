@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 94,
+      title: 'Canciones repetidas',
+      news: [
+        'Ajustes → Biblioteca → Canciones repetidas: busca copias de la misma '
+            'canción (mismo archivo con otro nombre, o mismo título y artista '
+            'con la misma duración) y te deja elegir con cuál quedarte. Las '
+            'demás se borran del teléfono, y tus listas y favoritas pasan a '
+            'la que elegís, sin perder la canción ni repetirla.',
+        'Una canción ya no puede estar dos veces en la misma lista: si había '
+            'repetidas guardadas, se limpian solas al abrir la app.',
+      ],
+    ),
+    ChangelogEntry(
       build: 93,
       title: 'La barra lateral ya no pega saltos',
       fixes: [

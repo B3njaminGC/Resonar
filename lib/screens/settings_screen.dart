@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_settings.dart';
 import '../core/audio_service.dart';
+import '../features/local/duplicates_screen.dart';
 import '../features/local/library_actions.dart';
 import '../library/library_repository.dart';
 import '../library/track_index.dart';
@@ -599,6 +600,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 if (_scanning) const LinearProgressIndicator(),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.content_copy, color: context.accent),
+              title: const Text('Canciones repetidas'),
+              subtitle: const Text(
+                'Busca copias de la misma canción y te deja quedarte con una.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DuplicatesScreen(),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 12),

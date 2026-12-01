@@ -10,6 +10,17 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Canciones repetidas.** Ajustes → Biblioteca → Canciones repetidas
+  (`DuplicatesScreen`). `DuplicateScanner` mira el peso de todos los archivos
+  y las duraciones de los sospechosos; `findDuplicateGroups` junta como la
+  misma canción las de igual peso (y duración compatible) o igual título y
+  artista normalizados con duración a menos de 2 s (se exige conocerla). Las
+  versiones "(Slowed)" etc. no se mezclan. Se recomienda quedarse con la más
+  pesada. Al borrar copias, `SongDeleter.forget(replacements:)` pasa listas
+  (`replacePathsEverywhere`) y favoritas (`carryOver`) a la que queda. Nada se
+  borra sin la confirmación de siempre.
+- Una lista no puede tener la misma ruta dos veces: se limpian las repetidas al
+  iniciar y al guardar el orden (`dedupePaths`).
 - **Que Android no corte la música.** Permiso
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, canal nativo `resonar/system`,
   aviso de una sola vez al abrir la app y estado/atajo en Ajustes → Sonido.

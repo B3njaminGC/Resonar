@@ -9,10 +9,14 @@ import '../../../theme/notice.dart';
 ///
 /// Es irreversible, así que antes hay una confirmación nuestra; además, en
 /// Android 11 o más, el sistema muestra la suya.
+///
+/// [replacements] (copia → canción que se queda) se usa al quitar repetidas:
+/// las listas y favoritas pasan a la que queda.
 Future<bool> deleteSongsFromDevice(
   BuildContext context,
-  List<TrackInfo> tracks,
-) async {
+  List<TrackInfo> tracks, {
+  Map<String, String> replacements = const {},
+}) async {
   if (tracks.isEmpty) return false;
   final messenger = ScaffoldMessenger.of(context);
   final one = tracks.length == 1;
@@ -51,7 +55,7 @@ Future<bool> deleteSongsFromDevice(
     showNoticeOn(messenger, 'No se pudo eliminar: $error');
     return false;
   }
-  await SongDeleter.forget(deleted);
+  await SongDeleter.forget(deleted, replacements: replacements);
   showNoticeOn(
     messenger,
     SongDeleter.outcomeMessage(

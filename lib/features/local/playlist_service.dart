@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import '../../library/duplicates.dart';
+
 // Los diálogos viven en playlist_dialogs.dart; se re-exportan para que los
 // imports existentes (`playlist_service.dart`) sigan funcionando.
 export 'playlist_dialogs.dart';
@@ -21,9 +23,16 @@ class PlaylistService {
         if (tracks == null) {
           await box.put(key, <String>[]);
         } else if (tracks.any((track) => track is! String)) {
-          final validTracks = tracks.whereType<String>().toList();
+          final validTracks = dedupePaths(tracks.whereType<String>());
           await box.put(key, validTracks);
           debugPrint('Se repararon rutas inválidas en la playlist "$key".');
+        } else {
+          // Una canción no puede estar dos veces en la misma lista.
+          final clean = dedupePaths(tracks.cast<String>());
+          if (clean.length != tracks.length) {
+            await box.put(key, clean);
+            debugPrint('Se sacaron repetidas de la playlist "$key".');
+          }
         }
       }
       return box;
@@ -145,7 +154,22 @@ class PlaylistService {
 
   Future<void> saveTrackOrder(String name, List<String> paths) async {
     final box = await _openBox();
-    await box.put(name, List<String>.of(paths));
+    await box.put(name, dedupePaths(paths));
+  }
+
+  /// Cambia canciones por otras en **todas** las listas (copia → la que se
+  /// queda), sin dejar repetidas y respetando el orden. Se usa al quitar
+  /// copias de una canción para que las listas no la pierdan.
+  Future<void> replacePathsEverywhere(Map<String, String> swaps) async {
+    if (swaps.isEmpty) return;
+    final box = await _openBox();
+    for (final name in box.keys.whereType<String>().toList()) {
+      final stored = box.get(name);
+      if (stored == null) continue;
+      final before = stored.cast<String>();
+      if (!before.any(swaps.containsKey)) continue;
+      await box.put(name, replaceAndDedupe(before, swaps));
+    }
   }
 
   /// Cambia el nombre de una lista conservando sus canciones y su orden.

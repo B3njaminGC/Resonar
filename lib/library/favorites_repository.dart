@@ -46,6 +46,18 @@ class FavoritesRepository {
     _publish();
   }
 
+  /// Si una copia era favorita, lo pasa a la canción que se queda (con la
+  /// misma fecha). [swaps] es copia → la que se queda.
+  Future<void> carryOver(Map<String, String> swaps) async {
+    for (final entry in swaps.entries) {
+      if (!_box.containsKey(entry.key) || _box.containsKey(entry.value)) {
+        continue;
+      }
+      await _box.put(entry.value, _box.get(entry.key));
+    }
+    _publish();
+  }
+
   /// Saca de favoritas canciones que ya no existen.
   Future<void> removeAll(Iterable<String> removed) async {
     for (final path in removed) {
