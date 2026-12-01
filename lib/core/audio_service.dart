@@ -1071,6 +1071,14 @@ class AudioService {
     }
   }
 
+  /// Quita de la cola todas las pistas de [paths] (por ejemplo, porque se
+  /// borraron del dispositivo).
+  Future<void> removePathsFromQueue(Set<String> paths) async {
+    for (var i = _queue.length - 1; i >= 0; i--) {
+      if (paths.contains(_queue[i].path)) await removeFromQueue(i);
+    }
+  }
+
   /// Quita una pista de la cola. Si era la última, se detiene la reproducción.
   Future<void> removeFromQueue(int index) async {
     final source = _source;

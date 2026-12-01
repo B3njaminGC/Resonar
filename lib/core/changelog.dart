@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 90,
+      title: 'Eliminar canciones del dispositivo y barra para recorrer la lista',
+      news: [
+        'Mantené apretada una canción y elegí "Eliminar del dispositivo" '
+            '(también está en el menú de la selección múltiple). Pregunta '
+            'antes, la borra de verdad y la saca de tus listas, favoritas y '
+            'cola. En Android 11 o más, el sistema pide confirmar también.',
+        'En Canciones aparece una barra al costado cuando recorrés la lista: '
+            'muestra por dónde vas y, si la arrastrás, salta rápido y te '
+            'dice la letra (o el número) en la que estás.',
+      ],
+    ),
+    ChangelogEntry(
       build: 89,
       title: 'Pantalla de lista con portada grande',
       news: [

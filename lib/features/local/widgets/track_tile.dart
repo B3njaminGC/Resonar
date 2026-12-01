@@ -4,6 +4,7 @@ import '../../../core/audio_service.dart';
 import '../../../core/widgets/track_artwork.dart';
 import '../../../library/favorites_repository.dart';
 import '../../../library/track_index.dart';
+import 'delete_songs.dart';
 import '../../../library/track_source.dart';
 import '../genre_dialogs.dart';
 import '../playlist_dialogs.dart';
@@ -204,6 +205,17 @@ Future<void> showTrackSheet(
                 title: Text(extra.label),
                 onTap: () => run(sheet, extra.onSelected),
               ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.delete_forever, color: Colors.redAccent),
+              title: const Text(
+                'Eliminar del dispositivo',
+                style: TextStyle(color: Colors.redAccent),
+              ),
+              onTap: () => run(sheet, () async {
+                await deleteSongsFromDevice(context, [track]);
+              }),
+            ),
           ],
         ),
       ),

@@ -32,6 +32,14 @@ class FavoritesRepository {
     _publish();
   }
 
+  /// Saca de favoritas canciones que ya no existen.
+  Future<void> removeAll(Iterable<String> removed) async {
+    for (final path in removed) {
+      await _box.delete(path);
+    }
+    _publish();
+  }
+
   /// Rutas favoritas, la más reciente primero.
   List<String> get recentFirst {
     final keys = _box.keys.whereType<String>().toList();

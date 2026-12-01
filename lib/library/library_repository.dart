@@ -56,6 +56,14 @@ class LibraryRepository {
       await Permission.storage.isGranted ||
       await Permission.manageExternalStorage.isGranted;
 
+  /// Saca de la biblioteca canciones que ya no existen (por ejemplo, porque se
+  /// borraron desde la app).
+  Future<void> removePaths(Iterable<String> removed) async {
+    final gone = removed.toSet();
+    if (gone.isEmpty) return;
+    await _save(paths.value.where((path) => !gone.contains(path)));
+  }
+
   /// Pide el permiso de lectura de audio si hace falta.
   Future<bool> ensurePermission() async {
     if (!Platform.isAndroid) return true;

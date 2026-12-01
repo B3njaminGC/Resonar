@@ -129,6 +129,20 @@ class PlaylistService {
     await box.put(name, paths);
   }
 
+  /// Quita canciones de **todas** las listas (por ejemplo, porque se borraron
+  /// del dispositivo).
+  Future<void> removeTracksEverywhere(Iterable<String> removed) async {
+    final gone = removed.toSet();
+    if (gone.isEmpty) return;
+    final box = await _openBox();
+    for (final name in box.keys.whereType<String>().toList()) {
+      final stored = box.get(name);
+      if (stored == null) continue;
+      final kept = stored.cast<String>().where((p) => !gone.contains(p)).toList();
+      if (kept.length != stored.length) await box.put(name, kept);
+    }
+  }
+
   Future<void> saveTrackOrder(String name, List<String> paths) async {
     final box = await _openBox();
     await box.put(name, List<String>.of(paths));

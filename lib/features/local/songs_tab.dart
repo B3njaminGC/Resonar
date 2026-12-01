@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/app_settings.dart';
 import '../../core/audio_service.dart';
 import '../../core/queue_store.dart';
+import '../../core/widgets/fast_scrollbar.dart';
 import '../../library/song_sort.dart';
 import '../../library/track_index.dart';
 import '../../screens/settings_screen.dart';
@@ -23,6 +24,28 @@ class _SongsTabState extends State<SongsTab> {
   final TrackIndex _index = TrackIndex.instance;
   final AudioService _audio = AudioService();
   SongSort _sort = AppSettings.instance.songSort;
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Lo que dice el globito de la barra al arrastrar: la letra por la que
+  /// vas si la lista está en orden alfabético, o el número de canción.
+  String _labelFor(List<TrackInfo> songs, int index) {
+    if (index < 0 || index >= songs.length) return '';
+    switch (_sort) {
+      case SongSort.title:
+        return sectionLetterOf(songs[index].title);
+      case SongSort.artist:
+        return sectionLetterOf(songs[index].artistLabel);
+      case SongSort.recent:
+      case SongSort.source:
+        return '${index + 1}';
+    }
+  }
 
   void _setSort(SongSort sort) {
     setState(() => _sort = sort);
@@ -80,7 +103,13 @@ class _SongsTabState extends State<SongsTab> {
               child: TrackSelectionScope(
                 origin: 'Biblioteca',
                 tracks: songs,
-                builder: (context, selection) => ListView.builder(
+                builder: (context, selection) => FastScrollbar(
+                  controller: _scroll,
+                  itemCount: songs.length,
+                  itemExtent: 72,
+                  labelFor: (index) => _labelFor(songs, index),
+                  child: ListView.builder(
+                  controller: _scroll,
                   itemCount: songs.length,
                   itemExtent: 72,
                   itemBuilder: (context, index) {
@@ -99,6 +128,7 @@ class _SongsTabState extends State<SongsTab> {
                   ),
                     );
                   },
+                ),
                 ),
               )
             ),

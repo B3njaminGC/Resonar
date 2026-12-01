@@ -7,6 +7,7 @@ import '../../../core/queue_store.dart';
 import '../../../library/favorites_repository.dart';
 import '../../../library/track_index.dart';
 import '../genre_dialogs.dart';
+import 'delete_songs.dart';
 import '../playlist_dialogs.dart';
 import '../../../theme/accent.dart';
 import '../../../theme/notice.dart';
@@ -123,7 +124,7 @@ class _TrackSelectionScopeState extends State<TrackSelectionScope> {
   }
 }
 
-enum _More { playNext, shuffle, favorite, genre, selectAll }
+enum _More { playNext, shuffle, favorite, genre, selectAll, delete }
 
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
@@ -224,6 +225,9 @@ class _SelectionBar extends StatelessWidget {
         case _More.genre:
           await showSongsGenreDialog(context, files);
           selection.clear();
+        case _More.delete:
+          final picked = selection.pick(tracks);
+          if (await deleteSongsFromDevice(context, picked)) selection.clear();
       }
     }
 
@@ -293,6 +297,14 @@ class _SelectionBar extends StatelessWidget {
                       value: action,
                       child: Text(action.label),
                     ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem<Object>(
+                    value: _More.delete,
+                    child: Text(
+                      'Eliminar del dispositivo',
+                      style: TextStyle(color: Colors.redAccent),
+                    ),
+                  ),
                 ],
               ),
             ],

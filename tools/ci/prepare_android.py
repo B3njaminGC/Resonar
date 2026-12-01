@@ -294,7 +294,10 @@ import android.database.ContentObserver
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
 import android.media.audiofx.AudioEffect
+import android.content.ContentUris
+import android.media.MediaScannerConnection
 import android.net.Uri
+import android.provider.MediaStore
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -457,6 +460,22 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
         }
+        // Borrar canciones del dispositivo.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, FILES_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "deleteAudio" ->
+                        try {
+                            deleteAudio(
+                                (call.argument<List<String>>("paths") ?: listOf()),
+                                result,
+                            )
+                        } catch (error: Throwable) {
+                            result.error("delete", error.toString(), null)
+                        }
+                    else -> result.notImplemented()
+                }
+            }
         // Instalar una actualización. Se hace acá, con un canal propio que se
         // registra cada vez que arranca la actividad, y no solo con un plugin:
         // un teléfono contestó que el plugin no tenía implementación.
@@ -472,6 +491,78 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private var pendingDelete: MethodChannel.Result? = null
+    private var pendingDeletePaths: List<String> = listOf()
+
+    /** Las rutas de [paths] que ya no existen (se borraron o no estaban). */
+    private fun gonePaths(paths: List<String>): List<String> =
+        paths.filter { !java.io.File(it).exists() }
+
+    /** El contenido de MediaStore que corresponde a un archivo de audio. */
+    private fun mediaUriFor(path: String): Uri? {
+        val base = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        contentResolver.query(
+            base,
+            arrayOf(MediaStore.Audio.Media._ID),
+            MediaStore.Audio.Media.DATA + "=?",
+            arrayOf(path),
+            null,
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                return ContentUris.withAppendedId(base, cursor.getLong(0))
+            }
+        }
+        return null
+    }
+
+    /**
+     * Borra canciones del dispositivo. Primero prueba directo; lo que Android
+     * no deja borrar a una app (archivos de otras apps, desde Android 11) se
+     * pide con el diálogo del sistema, que la persona confirma ahí.
+     * Responde con las rutas que realmente ya no existen.
+     */
+    private fun deleteAudio(paths: List<String>, result: MethodChannel.Result) {
+        if (pendingDelete != null) {
+            result.error("busy", "Ya hay un borrado en curso.", null)
+            return
+        }
+        val left = ArrayList<String>()
+        for (path in paths) {
+            val file = java.io.File(path)
+            if (!file.exists()) continue
+            if (file.delete()) {
+                MediaScannerConnection.scanFile(this, arrayOf(path), null, null)
+            } else {
+                left.add(path)
+            }
+        }
+        if (left.isEmpty() || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            result.success(gonePaths(paths))
+            return
+        }
+        val uris = left.mapNotNull { mediaUriFor(it) }
+        if (uris.isEmpty()) {
+            result.success(gonePaths(paths))
+            return
+        }
+        pendingDelete = result
+        pendingDeletePaths = paths
+        val sender = MediaStore.createDeleteRequest(contentResolver, uris).intentSender
+        startIntentSenderForResult(sender, REQ_DELETE, null, 0, 0, 0)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_DELETE) {
+            val result = pendingDelete
+            val paths = pendingDeletePaths
+            pendingDelete = null
+            pendingDeletePaths = listOf()
+            result?.success(gonePaths(paths))
+            return
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     /**
@@ -566,6 +657,8 @@ class MainActivity : AudioServiceActivity() {
         const val CHANNEL = "resonar/widget"
         const val AUDIO_CHANNEL = "resonar/audio"
         const val UPDATE_CHANNEL = "resonar/update"
+        const val FILES_CHANNEL = "resonar/files"
+        const val REQ_DELETE = 4711
         const val EXTRA_ACTION = "resonar_action"
         const val PREFS = "resonar_widget"
         const val DEFAULT_ACCENT = -0xaddd4 // 0xFFFF5722

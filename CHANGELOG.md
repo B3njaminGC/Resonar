@@ -10,6 +10,16 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Eliminar canciones del dispositivo.** Opción "Eliminar del dispositivo"
+  en el menú de la canción y en el de la selección múltiple, con confirmación
+  propia (es irreversible). `MainActivity` borra el archivo directamente y,
+  lo que Android no deja borrar a una app (archivos de otras apps desde
+  Android 11), lo pide con `MediaStore.createDeleteRequest` (diálogo del
+  sistema). Después la canción se saca de la biblioteca, favoritas, listas y
+  cola. En Android 10 solo se borra lo que la app puede borrar directamente.
+- **Barra para recorrer la lista de canciones.** `FastScrollbar`: aparece al
+  recorrer, indica por dónde vas y se arrastra para saltar, con un globito
+  con la letra (orden por título o artista) o el número de canción.
 - **Pantalla de lista renovada.** Encabezado con portada grande (mosaico de
   cuatro carátulas de álbumes distintos, una sola si hay pocos), nombre,
   cantidad de canciones, duración total (se lee de los archivos en segundo
