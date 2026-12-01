@@ -29,6 +29,17 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 93,
+      title: 'La barra lateral ya no pega saltos',
+      fixes: [
+        'Al arrastrar la barra rápida de Canciones, la lista saltaba de un '
+            'lado al otro (por ejemplo entre la 170 y la 193) aunque el dedo '
+            'estuviera quieto. Era la barra del título escondiéndose y '
+            'mostrándose en pleno arrastre; ahora se queda quieta mientras '
+            'arrastrás.',
+      ],
+    ),
+    ChangelogEntry(
       build: 92,
       title: 'Listo para viajar: batería, volumen parejo y copia de seguridad',
       news: [

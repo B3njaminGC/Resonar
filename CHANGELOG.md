@@ -82,6 +82,13 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **La barra rápida de Canciones pegaba saltos al arrastrarla.** Con una
+  grabación se vio que el número oscilaba (170 ↔ 193) con el dedo casi quieto:
+  cada salto de la lista disparaba el esconder/mostrar de la barra del título,
+  eso cambiaba el alto de la lista y corría la pista, y el siguiente paso
+  saltaba al otro lado. Ahora la barra del título no se mueve mientras se
+  arrastra (`FastScrollbar.dragging`, `scrollbarDragging` en
+  `headerVisibilityFor`) y la pista se vuelve a medir en cada paso.
 - **La barra lateral de Canciones seguía bajando sola al arrastrarla.** El
   gesto da la posición del dedo relativa al tirador, y el tirador se mueve en
   cada salto, así que la cuenta se desfasaba y se realimentaba. Ahora se mide

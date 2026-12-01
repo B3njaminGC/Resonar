@@ -83,6 +83,10 @@ class FastScrollbar extends StatefulWidget {
   final String Function(int index) labelFor;
   final Widget child;
 
+  /// `true` mientras alguien arrastra el tirador de cualquier barra rápida.
+  /// La barra de arriba de la app lo mira para quedarse quieta.
+  static final ValueNotifier<bool> dragging = ValueNotifier<bool>(false);
+
   @override
   State<FastScrollbar> createState() => _FastScrollbarState();
 }
@@ -109,9 +113,15 @@ class _FastScrollbarState extends State<FastScrollbar> {
     }
   }
 
+  void _setDragging(bool value) {
+    FastScrollbar.dragging.value = value;
+    if (mounted) setState(() => _dragging = value);
+  }
+
   @override
   void dispose() {
     _hide?.cancel();
+    if (_dragging) FastScrollbar.dragging.value = false;
     super.dispose();
   }
 
@@ -170,6 +180,13 @@ class _FastScrollbarState extends State<FastScrollbar> {
     // trae el gesto queda desfasada, lo que hacía que la lista siguiera
     // bajando sola.
     void jumpTo(double fingerGlobalY) {
+      // La pista se vuelve a medir en cada paso: si algo la corre (la barra
+      // de arriba terminando su animación, por ejemplo) el dedo sigue
+      // apuntando al lugar correcto.
+      final box = context.findRenderObject();
+      if (box is RenderBox && box.attached) {
+        _trackTop = box.localToGlobal(Offset.zero).dy;
+      }
       final thumbTop = fingerGlobalY - _trackTop - _grab;
       controller.jumpTo(
         fractionForThumbTop(thumbTop: thumbTop, track: track, thumb: thumb) *
@@ -222,16 +239,16 @@ class _FastScrollbarState extends State<FastScrollbar> {
                       ? box.localToGlobal(Offset.zero).dy
                       : 0;
                   _grab = details.globalPosition.dy - _trackTop - top;
-                  setState(() => _dragging = true);
+                  _setDragging(true);
                 },
                 onVerticalDragUpdate: (details) =>
                     jumpTo(details.globalPosition.dy),
                 onVerticalDragEnd: (_) {
-                  setState(() => _dragging = false);
+                  _setDragging(false);
                   _show();
                 },
                 onVerticalDragCancel: () {
-                  setState(() => _dragging = false);
+                  _setDragging(false);
                   _show();
                 },
                 // Zona de agarre ancha; la rayita que se ve es más finita.

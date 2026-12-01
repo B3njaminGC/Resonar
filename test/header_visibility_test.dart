@@ -46,6 +46,36 @@ void main() {
       );
     });
 
+    test('mientras se arrastra la barra rápida no se mueve', () {
+      expect(
+        headerVisibilityFor(
+          pixels: 300,
+          maxScrollExtent: 5000,
+          delta: 400,
+          scrollbarDragging: true,
+        ),
+        isNull,
+      );
+      expect(
+        headerVisibilityFor(
+          pixels: 300,
+          maxScrollExtent: 5000,
+          delta: -400,
+          scrollbarDragging: true,
+        ),
+        isNull,
+      );
+      expect(
+        headerVisibilityFor(
+          pixels: 0,
+          maxScrollExtent: 5000,
+          delta: -10,
+          scrollbarDragging: true,
+        ),
+        isNull,
+      );
+    });
+
     test('en Sonando siempre se ve', () {
       expect(
         headerVisibilityFor(

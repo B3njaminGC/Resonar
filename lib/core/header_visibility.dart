@@ -9,7 +9,12 @@ bool? headerVisibilityFor({
   required double maxScrollExtent,
   required double delta,
   bool alwaysVisible = false,
+  bool scrollbarDragging = false,
 }) {
+  // Mientras se arrastra la barra rápida la barra de arriba no se mueve: al
+  // esconderse o mostrarse cambia el alto de la lista, la pista de la barra
+  // se corre y la lista pega saltos de decenas de canciones.
+  if (scrollbarDragging) return null;
   if (alwaysVisible || pixels <= 0) return true;
   if (pixels >= maxScrollExtent) return null;
   if (delta > 2 && maxScrollExtent > 240) return false;

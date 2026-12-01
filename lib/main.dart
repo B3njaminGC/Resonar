@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/app_settings.dart';
 import 'core/artwork_cache.dart';
 import 'core/header_visibility.dart';
+import 'core/widgets/fast_scrollbar.dart';
 import 'core/loudness.dart';
 import 'core/audio_service.dart';
 import 'core/audio_outputs.dart';
@@ -368,6 +369,7 @@ class _MainContainerState extends State<MainContainer>
       maxScrollExtent: metrics.maxScrollExtent,
       delta: delta,
       alwaysVisible: _currentIndex == _nowPlayingTab,
+      scrollbarDragging: FastScrollbar.dragging.value,
     );
     if (visible != null && visible != _headerVisible && mounted) {
       setState(() => _headerVisible = visible);
