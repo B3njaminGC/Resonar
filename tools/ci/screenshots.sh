@@ -19,6 +19,8 @@ for cmd in \
   adb shell am broadcast -a com.android.systemui.demo $cmd >/dev/null
 done
 adb shell cmd uimode night yes
+# Un aviso de "no responde" del emulador (lento) tapa la app y bloquea los toques.
+adb shell settings put global hide_error_dialogs 1
 
 adb install -r app.apk
 adb shell pm grant $PKG android.permission.READ_MEDIA_AUDIO || true
@@ -32,6 +34,8 @@ for f in $(adb shell "find /sdcard/Music /sdcard/Download -name '*.mp3'" | tr -d
   adb shell "am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://$p'" >/dev/null
 done
 
+# Que el sistema termine de indexar antes de abrir la app.
+sleep 25
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 8

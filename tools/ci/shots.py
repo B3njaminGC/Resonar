@@ -214,7 +214,7 @@ def find_scrolling(label, tries=8, exact=False):
 
 def dismiss_popups():
     """Cierra avisos que pueden tapar la pantalla (batería, novedades, etc.)."""
-    for label in ("Ahora no", "Más tarde", "Omitir", "Cerrar", "Entendido"):
+    for label in ("Wait", "Esperar", "Ahora no", "Más tarde", "Omitir", "Cerrar", "Entendido"):
         found = find(label, exact=True)
         if found:
             tap_xy(*center(found[0]))
@@ -243,9 +243,16 @@ def run():
     # Primera apertura: bienvenida.
     @step("Bienvenida")
     def _():
-        if wait_for("Comenzar a escuchar", 40):
-            shot("01_bienvenida")
+        for _i in range(5):
+            dismiss_popups()
+            if wait_for("Comenzar a escuchar", 15):
+                break
+        shot("01_bienvenida")
+        for _i in range(4):
             tap("Comenzar a escuchar")
+            time.sleep(2)
+            if not find("Comenzar a escuchar"):
+                break
 
     @step("Esperar la biblioteca")
     def _():
