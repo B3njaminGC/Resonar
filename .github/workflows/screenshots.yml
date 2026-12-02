@@ -1,0 +1,100 @@
+name: Capturas
+
+# Abre la app en un emulador con música de prueba INVENTADA (no la de nadie) y
+# saca capturas de las pantallas. Se lanza a mano: Actions → Capturas → Run
+# workflow. Las deja en la rama `capturas`, carpeta `screens/`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: python3 tools/ci/prepare_android.py
+
+      - run: flutter pub get
+
+      - name: Número de versión actual (para que no avise de actualización)
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh api repos/${{ github.repository }}/releases/latest --jq .tag_name || echo build-1)
+          echo "number=${TAG#build-}" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar para x86_64 (el emulador no corre arm64)
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release --target-platform android-x64 \
+              --build-number=${{ steps.ver.outputs.number }} \
+              --dart-define=BUILD_NUMBER=${{ steps.ver.outputs.number }} && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Instalar ffmpeg (música de prueba)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - run: cp build/app/outputs/flutter-apk/app-release.apk app.apk
+
+      - name: Sacar capturas en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: true
+          script: bash tools/ci/screenshots.sh
+
+      - name: Guardar capturas como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: screens-out
+
+      - name: Publicar en la rama capturas
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          [ -d screens-out ] || exit 0
+          URL="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" capturas >/dev/null 2>&1; then
+            git clone --depth 1 --branch capturas "$URL" pub
+          else
+            mkdir pub && git -C pub init -q -b capturas && git -C pub remote add origin "$URL"
+          fi
+          rm -rf pub/screens && mkdir -p pub/screens
+          cp -r screens-out/. pub/screens/
+          cd pub
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Capturas del commit ${GITHUB_SHA::7} (run ${GITHUB_RUN_NUMBER})" || exit 0
+          git push -q origin capturas
