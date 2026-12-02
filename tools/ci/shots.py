@@ -171,7 +171,10 @@ def shot(name):
 def ensure_main():
     """Vuelve a la pantalla con la barra de abajo (Biblioteca/Buscar/Sonando/Cola)."""
     for _i in range(4):
-        if find("Sonando", exact=True):
+        nodes = dump()
+        if not nodes:
+            return  # "Sonando" con música: Android no la deja leer, pero tiene la barra
+        if find("Sonando", exact=True, nodes=nodes):
             return
         back()
 
@@ -247,13 +250,31 @@ def dismiss_popups():
     return None
 
 
+NAV_INDEX = {"Biblioteca": 0, "Buscar": 1, "Sonando": 2, "Cola": 3}
+
+
+def frac_tap(fx, fy):
+    tap_xy(int(W * fx), int(H * fy))
+    time.sleep(1.2)
+
+
 def nav(label):
-    found = wait_for(label, 10)
-    if not found:
-        raise RuntimeError(f"no encontré la pestaña '{label}'")
-    n = max(found, key=lambda x: x["t"])  # la de abajo del todo
-    tap_xy(*center(n))
+    found = wait_for(label, 4)
+    if found:
+        n = max(found, key=lambda x: x["t"])  # la de abajo del todo
+        tap_xy(*center(n))
+    else:
+        # En "Sonando" con música Android no deja leer la pantalla: se toca la
+        # barra de abajo por posición (cuatro botones iguales).
+        frac_tap(NAV_INDEX[label] * 0.25 + 0.125, 0.935)
     time.sleep(1.5)
+
+
+# Botones de "Sonando" (por posición, por lo mismo).
+HEART = (0.884, 0.651)
+NEXT = (0.68, 0.83)
+REPEAT = (0.84, 0.83)
+OPTIONS = (0.88, 0.144)
 
 
 def tab(label):
@@ -395,24 +416,21 @@ def run():
 
     @step("Reproducir la lista y favoritas")
     def _():
-        if find("Reproducir", exact=True):
-            tap("Reproducir", exact=True)
-        else:
-            log("  no hay lista: reproduzco desde Canciones")
-            nav("Biblioteca")
-            tab("Canciones")
-            to_top()
-            tap("Amplificador")
+        nav("Biblioteca")
+        tab("Listas")
+        tap("Viaje en ruta")
+        time.sleep(2)
+        tap("Reproducir", exact=True)
         time.sleep(3)
-        ensure_main()  # la lista es una pantalla aparte: se vuelve a la barra de abajo
+        ensure_main()  # la lista es una pantalla aparte
         nav("Sonando")
         time.sleep(2)
         shot("10_sonando")
         for _i in range(4):
-            tap("Añadir a favoritas", timeout=6)
-            tap("Siguiente", timeout=6)
+            frac_tap(*HEART)
+            frac_tap(*NEXT)
             time.sleep(1.5)
-        tap("Añadir a favoritas", timeout=6)
+        frac_tap(*HEART)
         shot("11_sonando_favorita")
 
     @step("Cola")
@@ -421,7 +439,7 @@ def run():
         time.sleep(3)
         shot("12_cola")
         nav("Sonando")
-        tap("Repetir", timeout=6)
+        frac_tap(*REPEAT)
         nav("Cola")
         time.sleep(4)
         shot("12b_cola_dar_la_vuelta")
@@ -429,7 +447,7 @@ def run():
     @step("Opciones de reproducción")
     def _():
         nav("Sonando")
-        tap("Opciones de reproducción", timeout=6)
+        frac_tap(*OPTIONS)
         shot("13_opciones_reproduccion")
         back()
 
@@ -501,7 +519,10 @@ def run():
 
     @step("Ecualizador", main=False)
     def _():
-        tap("Ecualizador", exact=True)
+        n = find_scrolling("Ecualizador", exact=True)
+        if not n:
+            raise RuntimeError("no encontré Ecualizador")
+        tap_xy(*center(n))
         time.sleep(2)
         shot("25_ecualizador")
         back()
