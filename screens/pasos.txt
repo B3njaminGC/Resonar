@@ -2,111 +2,103 @@
   captura: 01_bienvenida (67 KB)
 == Esperar la biblioteca
   toqué 'Buscar música en el dispositivo'
-  FALLÓ: la biblioteca no apareció
-    raise RuntimeError("la biblioteca no apareció")
-  en pantalla: menu | resonar | canciones tab 1 of 7 | favoritas tab 2 of 7 | listas tab 3 of 7 | artistas tab 4 of 7 | albumes tab 5 of 7 | 25 canciones | reproducir al azar | ordenar | amplificador piedra libre · snaptube | atardecer en la quebrada violeta quiroga | baile de esquina los faroles | bufanda sol de invierno · snaptube | cafe con lluvia dr. cassette | chacarera para vos violeta quiroga trio | chimenea sol de invierno · snaptube | cielo gris sol de invierno · snaptube | cinta gastada dr. cassette | biblioteca tab 1 of 4 | buscar tab 2 of 4 | sonando tab 3 of 4 | cola tab 4 of 4
-  captura: error_esperar_la_biblioteca (222 KB)
 == Modo oscuro
   captura: 23_menu_lateral (80 KB)
 == Biblioteca: canciones
-  captura: 02_biblioteca_canciones (226 KB)
+  captura: 02_biblioteca_canciones (235 KB)
 == Barra rápida
-  captura: 03_barra_rapida_visible (228 KB)
+  captura: 03_barra_rapida_visible (227 KB)
   captura: 04_barra_rapida_arrastrando (230 KB)
 == Hoja de una canción
-  FALLÓ: no encontré 'Marea Alta'
-    raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: canciones tab 1 of 7 | favoritas tab 2 of 7 | listas tab 3 of 7 | artistas tab 4 of 7 | albumes tab 5 of 7 | 25 canciones a | reproducir al azar | ordenar | amplificador piedra libre · snaptube | atardecer en la quebrada violeta quiroga | baile de esquina los faroles | bufanda sol de invierno · snaptube | cafe con lluvia dr. cassette | chacarera para vos violeta quiroga trio | chimenea sol de invierno · snaptube | cielo gris sol de invierno · snaptube | cinta gastada dr. cassette | despegue mapa mudo · snaptube | biblioteca tab 1 of 4 | buscar tab 2 of 4 | sonando tab 3 of 4 | cola tab 4 of 4
-  captura: error_hoja_de_una_canción (234 KB)
+  captura: 05_menu_cancion (149 KB)
 == Lista: Viaje en ruta
-  captura: 06_seleccion_multiple (246 KB)
-  FALLÓ: no encontré 'Crear una lista nueva'
-    raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_lista_viaje_en_ruta (198 KB)
+  captura: 06_seleccion_multiple (242 KB)
 == Lista: Para concentrarse
-  FALLÓ: no encontré Café con lluvia
-    raise RuntimeError(f"no encontré {songs[0]}")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_lista_para_concentrarse (198 KB)
+  captura: 07_seleccion_otra_lista (266 KB)
 == Listas
-  FALLÓ: no encontré 'Listas'
-    raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_listas (198 KB)
+  captura: 08_listas (170 KB)
+  captura: 09_lista_detalle (196 KB)
 == Reproducir la lista y favoritas
-  FALLÓ: no encontré 'Reproducir'
-    raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_reproducir_la_lista_y_favoritas (198 KB)
+  FALLÓ: no encontré la pestaña 'Sonando'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_reproducir_la_lista_y_favoritas (197 KB)
 == Cola
   FALLÓ: no encontré la pestaña 'Cola'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_cola (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_cola (197 KB)
 == Opciones de reproducción
   FALLÓ: no encontré la pestaña 'Sonando'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_opciones_de_reproducción (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_opciones_de_reproducción (197 KB)
 == Minirreproductor
   FALLÓ: no encontré la pestaña 'Biblioteca'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_minirreproductor (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_minirreproductor (197 KB)
 == Favoritas
   FALLÓ: no encontré 'Favoritas'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_favoritas (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_favoritas (197 KB)
 == Artistas
   FALLÓ: no encontré 'Artistas'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_artistas (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_artistas (197 KB)
 == Álbumes
   FALLÓ: no encontré 'Álbumes'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_álbumes (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_álbumes (197 KB)
 == Géneros
   FALLÓ: no encontré 'Géneros'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_géneros (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_géneros (197 KB)
 == Orígenes
   FALLÓ: no encontré 'Orígenes'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_orígenes (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | despegue mapa mudo | pausar | siguiente
+  captura: error_orígenes (197 KB)
 == Detalle de un álbum
   FALLÓ: no encontré 'Álbumes'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_detalle_de_un_álbum (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | marea alta luna marea | pausar | siguiente
+  captura: error_detalle_de_un_álbum (206 KB)
+== Tu resumen
+  FALLÓ: no encontré la pestaña 'Biblioteca'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | marea alta luna marea | pausar | siguiente
+  captura: error_tu_resumen (206 KB)
 == Buscar
   FALLÓ: no encontré la pestaña 'Buscar'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_buscar (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | marea alta luna marea | pausar | siguiente
+  captura: error_buscar (206 KB)
 == Ajustes
   FALLÓ: no encontré la pestaña 'Biblioteca'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_ajustes (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | marea alta luna marea | pausar | siguiente
+  captura: error_ajustes (206 KB)
 == Ecualizador
   FALLÓ: no encontré 'Ecualizador'
     raise RuntimeError(f"no encontré '{label}'")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_ecualizador (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | marea alta luna marea | pausar | siguiente
+  captura: error_ecualizador (206 KB)
 == Canciones repetidas
   FALLÓ: no encontré Canciones repetidas
     raise RuntimeError("no encontré Canciones repetidas")
-  en pantalla: anadir 6 canciones a lista | todavia no tienes listas guardadas. | crear lista y anadir cancion | scrim
-  captura: error_canciones_repetidas (198 KB)
+  en pantalla: back | exportar como .m3u | cambiar nombre | eliminar lista | viaje en ruta | 6 canciones · 15 min | indie · rock · pop | reproducir | aleatorio | despegue mapa mudo | marea alta luna marea | ruta 40 piedra libre | sala de embarque mapa mudo | zamba del viajero violeta quiroga trio | ultimo tren piedra libre | marea alta luna marea | pausar | siguiente
+  captura: error_canciones_repetidas (195 KB)
 == Novedades
 == Tema claro
-  captura: 28_claro_canciones (212 KB)
-  captura: 29_claro_sonando (145 KB)
-  captura: 30_claro_cola (62 KB)
-== listo: 01_bienvenida, error_esperar_la_biblioteca, 23_menu_lateral, 02_biblioteca_canciones, 03_barra_rapida_visible, 04_barra_rapida_arrastrando, error_hoja_de_una_canción, 06_seleccion_multiple, error_lista_viaje_en_ruta, error_lista_para_concentrarse, error_listas, error_reproducir_la_lista_y_favoritas, error_cola, error_opciones_de_reproducción, error_minirreproductor, error_favoritas, error_artistas, error_álbumes, error_géneros, error_orígenes, error_detalle_de_un_álbum, error_buscar, error_ajustes, error_ecualizador, error_canciones_repetidas, 28_claro_canciones, 29_claro_sonando, 30_claro_cola
+  captura: 28_claro_canciones (235 KB)
+  captura: 29_claro_sonando (148 KB)
+  FALLÓ: no encontré la pestaña 'Cola'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: 
+  captura: error_tema_claro (105 KB)
+== listo: 01_bienvenida, 23_menu_lateral, 02_biblioteca_canciones, 03_barra_rapida_visible, 04_barra_rapida_arrastrando, 05_menu_cancion, 06_seleccion_multiple, 07_seleccion_otra_lista, 08_listas, 09_lista_detalle, error_reproducir_la_lista_y_favoritas, error_cola, error_opciones_de_reproducción, error_minirreproductor, error_favoritas, error_artistas, error_álbumes, error_géneros, error_orígenes, error_detalle_de_un_álbum, error_tu_resumen, error_buscar, error_ajustes, error_ecualizador, error_canciones_repetidas, 28_claro_canciones, 29_claro_sonando, error_tema_claro
