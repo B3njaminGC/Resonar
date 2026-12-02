@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import traceback
+import unicodedata
 import xml.etree.ElementTree as ET
 
 OUT = os.environ.get("OUT", "screens-out")
@@ -34,7 +35,10 @@ def sh(*args):
 
 
 def norm(s):
-    return " ".join((s or "").lower().split())
+    """Minúsculas, sin acentos y con los espacios normalizados."""
+    s = unicodedata.normalize("NFD", (s or "").lower())
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return " ".join(s.split())
 
 
 def dump():
@@ -59,6 +63,7 @@ def dump():
                 "text": n.get("text", ""),
                 "desc": n.get("content-desc", ""),
                 "l": l, "t": t, "r": r, "b": bt,
+                "checked": n.get("checked") == "true",
             }
         )
     return nodes
@@ -160,6 +165,11 @@ def step(title):
             log(f"  FALLÓ: {error}")
             log(traceback.format_exc().splitlines()[-2])
             try:
+                seen = [norm(n["text"] or n["desc"]).replace("\n", " ")[:40] for n in dump()]
+                log("  en pantalla: " + " | ".join(s for s in seen if s)[:700])
+            except Exception:  # noqa: BLE001
+                pass
+            try:
                 shot("error_" + re.sub(r"\W+", "_", title.lower())[:40])
             except Exception:  # noqa: BLE001
                 pass
@@ -239,14 +249,39 @@ def run():
 
     @step("Esperar la biblioteca")
     def _():
-        for _i in range(30):
+        pressed = False
+        for _i in range(40):
             dismiss = dismiss_popups()
             if dismiss:
                 log(f"  cerré un aviso: {dismiss}")
-            if find("Marea Alta") or find("Costa Lejana"):
+            if find("Marea Alta"):
                 return
+            empty = find("Buscar música en el dispositivo", exact=False)
+            if empty and not pressed and find("Tu biblioteca está vacía"):
+                tap_xy(*center(empty[0]))
+                pressed = True
+                log("  toqué 'Buscar música en el dispositivo'")
             time.sleep(2)
         raise RuntimeError("la biblioteca no apareció")
+
+    def set_dark(want, take_shot=None):
+        nav("Biblioteca")
+        tap("Menú", exact=True)
+        time.sleep(1.0)
+        nodes = [n for n in dump() if "modo oscuro" in norm(n["text"] + " " + n["desc"])]
+        if not nodes:
+            raise RuntimeError("no encontré el interruptor de modo oscuro")
+        if nodes[0]["checked"] != want:
+            tap_xy(*center(nodes[0]))
+            time.sleep(2.0)
+        if take_shot:
+            shot(take_shot)
+        back()  # cierra el menú
+        time.sleep(1.0)
+
+    @step("Modo oscuro")
+    def _():
+        set_dark(True, "23_menu_lateral")
 
     @step("Biblioteca: canciones")
     def _():
@@ -300,7 +335,7 @@ def run():
         make_playlist(
             "Viaje en ruta",
             ["Ruta 40", "Zamba del viajero", "Sala de embarque", "Despegue",
-             "Marea Alta", "Ultimo tren"],
+             "Marea Alta", "Último tren"],
             "06_seleccion_multiple",
         )
 
@@ -308,7 +343,7 @@ def run():
     def _():
         make_playlist(
             "Para concentrarse",
-            ["Cafe con lluvia", "Siesta de domingo", "Frecuencia", "Neon", "Cinta gastada"],
+            ["Café con lluvia", "Siesta de domingo", "Frecuencia", "Neón", "Cinta gastada"],
             "07_seleccion_otra_lista",
         )
 
@@ -384,17 +419,13 @@ def run():
         type_text("luna")
         time.sleep(1.5)
         shot("22_buscar_resultados")
-        back()
-        back()
-
-    @step("Menú lateral")
-    def _():
-        nav("Biblioteca")
-        tap("Menú", exact=True)
-        shot("23_menu_lateral")
+        sh("input", "keyevent", "111")  # cierra el teclado
 
     @step("Ajustes")
     def _():
+        nav("Biblioteca")
+        tap("Menú", exact=True)
+        time.sleep(1.0)
         tap("Ajustes", exact=True)
         time.sleep(2)
         shot("24_ajustes_1")
@@ -435,8 +466,7 @@ def run():
 
     @step("Tema claro")
     def _():
-        sh("cmd", "uimode", "night", "no")
-        time.sleep(3)
+        set_dark(False)
         nav("Biblioteca")
         tab("Canciones")
         shot("28_claro_canciones")
@@ -444,7 +474,7 @@ def run():
         shot("29_claro_sonando")
         nav("Cola")
         shot("30_claro_cola")
-        sh("cmd", "uimode", "night", "yes")
+        set_dark(True)
 
     log("== listo: " + ", ".join(SHOTS))
 
