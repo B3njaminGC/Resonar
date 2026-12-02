@@ -1,77 +1,113 @@
 == Bienvenida
-  captura: 01_bienvenida (67 KB)
 == Esperar la biblioteca
   FALLÓ: la biblioteca no apareció
     raise RuntimeError("la biblioteca no apareció")
-  captura: error_esperar_la_biblioteca (89 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_esperar_la_biblioteca (60 KB)
+== Modo oscuro
+  FALLÓ: no encontré la pestaña 'Biblioteca'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_modo_oscuro (60 KB)
 == Biblioteca: canciones
-  captura: 02_biblioteca_canciones (89 KB)
+  captura: 02_biblioteca_canciones (60 KB)
 == Barra rápida
-  captura: 03_barra_rapida_visible (89 KB)
-  captura: 04_barra_rapida_arrastrando (89 KB)
+  captura: 03_barra_rapida_visible (60 KB)
+  captura: 04_barra_rapida_arrastrando (60 KB)
 == Hoja de una canción
   FALLÓ: no encontré 'Marea Alta'
     raise RuntimeError(f"no encontré '{label}'")
-  captura: error_hoja_de_una_canción (89 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_hoja_de_una_canción (60 KB)
 == Lista: Viaje en ruta
   FALLÓ: no encontré Ruta 40
     raise RuntimeError(f"no encontré {songs[0]}")
-  captura: error_lista_viaje_en_ruta (89 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_lista_viaje_en_ruta (60 KB)
 == Lista: Para concentrarse
-  FALLÓ: no encontré Cafe con lluvia
+  FALLÓ: no encontré Café con lluvia
     raise RuntimeError(f"no encontré {songs[0]}")
-  captura: error_lista_para_concentrarse (89 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_lista_para_concentrarse (60 KB)
 == Listas
-  captura: 08_listas (147 KB)
-  FALLÓ: no encontré 'Viaje en ruta'
+  FALLÓ: no encontré 'Listas'
     raise RuntimeError(f"no encontré '{label}'")
-  captura: error_listas (147 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_listas (60 KB)
 == Reproducir la lista y favoritas
   FALLÓ: no encontré 'Reproducir'
     raise RuntimeError(f"no encontré '{label}'")
-  captura: error_reproducir_la_lista_y_favoritas (147 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_reproducir_la_lista_y_favoritas (60 KB)
 == Cola
-  captura: 12_cola (62 KB)
+  FALLÓ: no encontré la pestaña 'Cola'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_cola (60 KB)
 == Opciones de reproducción
-  captura: 13_opciones_reproduccion (151 KB)
+  FALLÓ: no encontré la pestaña 'Sonando'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_opciones_de_reproducción (60 KB)
 == Minirreproductor
-  captura: 14_minirreproductor (89 KB)
-== Favoritas
-  captura: 15_favoritas (71 KB)
-== Artistas
-  captura: 16_artistas (55 KB)
-== Álbumes
-  captura: 17_albumes (55 KB)
-== Géneros
-  captura: 18_generos (63 KB)
-== Orígenes
-  captura: 19_origenes (56 KB)
-== Detalle de un álbum
-  FALLÓ: no encontré 'Costa Lejana'
-    raise RuntimeError(f"no encontré '{label}'")
-  captura: error_detalle_de_un_álbum (56 KB)
-== Buscar
-  captura: 21_buscar_vacio (61 KB)
-  captura: 22_buscar_resultados (62 KB)
-== Menú lateral
   FALLÓ: no encontré la pestaña 'Biblioteca'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  captura: error_menú_lateral (1336 KB)
-== Ajustes
-  FALLÓ: no encontré 'Ajustes'
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_minirreproductor (60 KB)
+== Favoritas
+  FALLÓ: no encontré 'Favoritas'
     raise RuntimeError(f"no encontré '{label}'")
-  captura: error_ajustes (1336 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_favoritas (60 KB)
+== Artistas
+  FALLÓ: no encontré 'Artistas'
+    raise RuntimeError(f"no encontré '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_artistas (60 KB)
+== Álbumes
+  FALLÓ: no encontré 'Álbumes'
+    raise RuntimeError(f"no encontré '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_álbumes (60 KB)
+== Géneros
+  FALLÓ: no encontré 'Géneros'
+    raise RuntimeError(f"no encontré '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_géneros (60 KB)
+== Orígenes
+  FALLÓ: no encontré 'Orígenes'
+    raise RuntimeError(f"no encontré '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_orígenes (60 KB)
+== Detalle de un álbum
+  FALLÓ: no encontré 'Álbumes'
+    raise RuntimeError(f"no encontré '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_detalle_de_un_álbum (60 KB)
+== Buscar
+  FALLÓ: no encontré la pestaña 'Buscar'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_buscar (60 KB)
+== Ajustes
+  FALLÓ: no encontré la pestaña 'Biblioteca'
+    raise RuntimeError(f"no encontré la pestaña '{label}'")
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_ajustes (60 KB)
 == Ecualizador
   FALLÓ: no encontré 'Ecualizador'
     raise RuntimeError(f"no encontré '{label}'")
-  captura: error_ecualizador (1336 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_ecualizador (60 KB)
 == Canciones repetidas
   FALLÓ: no encontré Canciones repetidas
     raise RuntimeError("no encontré Canciones repetidas")
-  captura: error_canciones_repetidas (267 KB)
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_canciones_repetidas (60 KB)
 == Novedades
 == Tema claro
   FALLÓ: no encontré la pestaña 'Biblioteca'
     raise RuntimeError(f"no encontré la pestaña '{label}'")
-  captura: error_tema_claro (1331 KB)
-== listo: 01_bienvenida, error_esperar_la_biblioteca, 02_biblioteca_canciones, 03_barra_rapida_visible, 04_barra_rapida_arrastrando, error_hoja_de_una_canción, error_lista_viaje_en_ruta, error_lista_para_concentrarse, 08_listas, error_listas, error_reproducir_la_lista_y_favoritas, 12_cola, 13_opciones_reproduccion, 14_minirreproductor, 15_favoritas, 16_artistas, 17_albumes, 18_generos, 19_origenes, error_detalle_de_un_álbum, 21_buscar_vacio, 22_buscar_resultados, error_menú_lateral, error_ajustes, error_ecualizador, error_canciones_repetidas, error_tema_claro
+  en pantalla: pixel launcher isn't responding | close app | wait
+  captura: error_tema_claro (60 KB)
+== listo: error_esperar_la_biblioteca, error_modo_oscuro, 02_biblioteca_canciones, 03_barra_rapida_visible, 04_barra_rapida_arrastrando, error_hoja_de_una_canción, error_lista_viaje_en_ruta, error_lista_para_concentrarse, error_listas, error_reproducir_la_lista_y_favoritas, error_cola, error_opciones_de_reproducción, error_minirreproductor, error_favoritas, error_artistas, error_álbumes, error_géneros, error_orígenes, error_detalle_de_un_álbum, error_buscar, error_ajustes, error_ecualizador, error_canciones_repetidas, error_tema_claro
