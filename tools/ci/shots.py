@@ -168,12 +168,22 @@ def shot(name):
     log(f"  captura: {name} ({len(data) // 1024} KB)")
 
 
-def step(title):
+def ensure_main():
+    """Vuelve a la pantalla con la barra de abajo (Biblioteca/Buscar/Sonando/Cola)."""
+    for _i in range(4):
+        if find("Sonando", exact=True):
+            return
+        back()
+
+
+def step(title, main=True):
     def wrap(fn):
         log(f"== {title}")
         try:
             if find("scrim"):  # un diálogo o menú quedó abierto del paso anterior
                 back()
+            if main and title not in ("Bienvenida", "Esperar la biblioteca"):
+                ensure_main()
             fn()
         except Exception as error:  # noqa: BLE001
             log(f"  FALLÓ: {error}")
@@ -394,6 +404,7 @@ def run():
             to_top()
             tap("Amplificador")
         time.sleep(3)
+        ensure_main()  # la lista es una pantalla aparte: se vuelve a la barra de abajo
         nav("Sonando")
         time.sleep(2)
         shot("10_sonando")
@@ -475,7 +486,7 @@ def run():
         shot("22_buscar_resultados")
         sh("input", "keyevent", "111")  # cierra el teclado
 
-    @step("Ajustes")
+    @step("Ajustes", main=False)
     def _():
         nav("Biblioteca")
         tap("Menú", exact=True)
@@ -488,14 +499,14 @@ def run():
             shot(f"24_ajustes_{i}")
         to_top()
 
-    @step("Ecualizador")
+    @step("Ecualizador", main=False)
     def _():
         tap("Ecualizador", exact=True)
         time.sleep(2)
         shot("25_ecualizador")
         back()
 
-    @step("Canciones repetidas")
+    @step("Canciones repetidas", main=False)
     def _():
         n = find_scrolling("Canciones repetidas")
         if not n:
@@ -508,7 +519,7 @@ def run():
         shot("26_canciones_repetidas")
         back()
 
-    @step("Novedades")
+    @step("Novedades", main=False)
     def _():
         n = find_scrolling("Qué hay de nuevo")
         if n:
