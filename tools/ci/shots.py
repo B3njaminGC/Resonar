@@ -64,6 +64,7 @@ def dump():
                 "desc": n.get("content-desc", ""),
                 "l": l, "t": t, "r": r, "b": bt,
                 "checked": n.get("checked") == "true",
+                "cls": n.get("class", ""),
             }
         )
     return nodes
@@ -87,6 +88,17 @@ def find(label, exact=False, nodes=None):
     found = [n for n in nodes if matches(n, label, exact)]
     found.sort(key=lambda n: (n["t"], n["l"]))
     return found
+
+
+def find_edit(timeout=8):
+    """El primer campo de texto en pantalla (Flutter no le pone etiqueta)."""
+    end = time.time() + timeout
+    while time.time() < end:
+        edits = [n for n in dump() if "EditText" in n["cls"]]
+        if edits:
+            return sorted(edits, key=lambda n: n["t"])[0]
+        time.sleep(0.8)
+    return None
 
 
 def wait_for(label, timeout=15, exact=False):
@@ -160,6 +172,8 @@ def step(title):
     def wrap(fn):
         log(f"== {title}")
         try:
+            if find("scrim"):  # un diálogo o menú quedó abierto del paso anterior
+                back()
             fn()
         except Exception as error:  # noqa: BLE001
             log(f"  FALLÓ: {error}")
@@ -261,7 +275,7 @@ def run():
             dismiss = dismiss_popups()
             if dismiss:
                 log(f"  cerré un aviso: {dismiss}")
-            if find("Marea Alta"):
+            if find("25 canciones") or find("Amplificador"):
                 return
             empty = find("Buscar música en el dispositivo", exact=False)
             if empty and not pressed and find("Tu biblioteca está vacía"):
@@ -309,7 +323,7 @@ def run():
     @step("Hoja de una canción")
     def _():
         to_top()
-        long_press("Marea Alta")
+        long_press("Amplificador")
         shot("05_menu_cancion")
         back()
 
@@ -331,11 +345,18 @@ def run():
             time.sleep(0.6)
         shot(shot_prefix)
         tap("Añadir a lista")
-        time.sleep(1.0)
-        tap("Crear una lista nueva")
-        type_text(name)
-        enter()
         time.sleep(1.5)
+        field = find_edit()
+        if not field:
+            raise RuntimeError("no encontré el campo para nombrar la lista")
+        tap_xy(*center(field))
+        time.sleep(0.8)
+        type_text(name)
+        if find("Crear lista y añadir canción"):
+            tap("Crear lista y añadir canción")
+        else:
+            enter()
+        time.sleep(2.0)
 
     @step("Lista: Viaje en ruta")
     def _():
@@ -364,7 +385,14 @@ def run():
 
     @step("Reproducir la lista y favoritas")
     def _():
-        tap("Reproducir", exact=True)
+        if find("Reproducir", exact=True):
+            tap("Reproducir", exact=True)
+        else:
+            log("  no hay lista: reproduzco desde Canciones")
+            nav("Biblioteca")
+            tab("Canciones")
+            to_top()
+            tap("Amplificador")
         time.sleep(3)
         nav("Sonando")
         time.sleep(2)
@@ -381,6 +409,11 @@ def run():
         nav("Cola")
         time.sleep(3)
         shot("12_cola")
+        nav("Sonando")
+        tap("Repetir", timeout=6)
+        nav("Cola")
+        time.sleep(4)
+        shot("12b_cola_dar_la_vuelta")
 
     @step("Opciones de reproducción")
     def _():
@@ -417,12 +450,26 @@ def run():
         shot("20_album_detalle")
         back()
 
+    @step("Tu resumen")
+    def _():
+        nav("Biblioteca")
+        tab("Listas")
+        tap("Tu resumen")
+        time.sleep(3)
+        shot("20b_tu_resumen")
+        back()
+
     @step("Buscar")
     def _():
         nav("Buscar")
         time.sleep(1.0)
         shot("21_buscar_vacio")
-        tap_xy(W // 2, int(H * 0.12))
+        field = find_edit()
+        if field:
+            tap_xy(*center(field))
+        else:
+            tap_xy(W // 2, int(H * 0.12))
+        time.sleep(0.8)
         type_text("luna")
         time.sleep(1.5)
         shot("22_buscar_resultados")
