@@ -74,7 +74,7 @@ permisos ni red:
 | `loudness_test.dart` | cuánto se baja una canción según su sonoridad |
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
-| `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos, qué cola sacar al llegar al tope (sin tocar fijadas ni editadas), qué colas quedan tras el ■ (`queuesAfterStop`) y qué nombre toma una cola vacía que se reutiliza (`recycledQueueName`) |
+| `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos, qué cola sacar al llegar al tope (sin tocar fijadas ni editadas), y qué nombre toma una cola vacía que se reutiliza (`recycledQueueName`) |
 
 **Lo que no está cubierto** y hay que probar a mano en un teléfono:
 abrir de verdad el instalador de Android al actualizar, detectar de verdad que otra app graba con el micrófono, cómo se ve la línea de la cola, la pantalla de repetidas y el borrado real de copias, medir la sonoridad real de una canción con el decodificador de Android, el diálogo de ahorro de batería, que el borrado de canciones borre de verdad (archivo, diálogo de Android), que cada lista tenga una sola cola, que se borren las colas secundarias viejas, que el menú de la canción se abra al mantener apretado, volver a la de una lista ya reproducida y cambiar de cola retomando canción y segundo, la bajada de volumen con videos; reproducción, notificación y pantalla de bloqueo, widgets, permisos, escaneo de

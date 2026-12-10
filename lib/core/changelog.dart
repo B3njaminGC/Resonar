@@ -29,16 +29,16 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
-      build: 96,
-      title: 'El ■ cierra todo de verdad',
+      build: 100,
+      title: 'El ■ cierra de verdad y la cola queda',
       fixes: [
         'Al apretar ■ en la notificación, la notificación ahora desaparece '
-            '(antes quedaba sin controles).',
-        'Después del ■ no queda ninguna cola: solo una vacía. Se conservan '
-            'las que fijaste o editaste a mano. El aleatorio y el bucle se '
-            'siguen recordando.',
-        'Al reproducir algo después de cerrar, la cola ya no aparece con el '
-            'nombre de la lista anterior: toma el de lo que suena.',
+            '(antes quedaba sin controles) y la app se cierra por completo.',
+        'La cola que sonaba queda guardada con su canción, segundo, '
+            'aleatorio y bucle: al volver a abrir la app (o conectar los '
+            'auriculares) se puede seguir donde quedó.',
+        'Al reproducir algo en una cola vacía, ya no toma el nombre de la '
+            'lista anterior: toma el de lo que suena.',
       ],
     ),
     ChangelogEntry(

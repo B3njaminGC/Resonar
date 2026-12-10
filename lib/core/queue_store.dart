@@ -182,40 +182,6 @@ String recycledQueueName({
   return uniqueQueueName(clean, otherNames);
 }
 
-/// Las colas que quedan al cerrar con el ■ de la notificación: ninguna.
-///
-/// La activa se reemplaza (en su mismo lugar) por una vacía y sin nombre
-/// propio; las automáticas se van. Se conservan solo las que la persona
-/// fijó o tocó a mano, que son suyas.
-List<SavedQueue> queuesAfterStop(
-  Iterable<SavedQueue> queues, {
-  required String activeId,
-  required String freshId,
-  required int nowMs,
-}) {
-  final kept = [
-    for (final queue in queues)
-      if (queue.id != activeId && (queue.pinned || queue.edited)) queue,
-  ];
-  final fresh = SavedQueue(
-    id: freshId,
-    name: nextQueueName([for (final queue in kept) queue.name]),
-    updatedMs: nowMs,
-  );
-  final result = <SavedQueue>[];
-  var placed = false;
-  for (final queue in queues) {
-    if (queue.id == activeId) {
-      result.add(fresh);
-      placed = true;
-    } else if (queue.pinned || queue.edited) {
-      result.add(queue);
-    }
-  }
-  if (!placed) result.insert(0, fresh);
-  return result;
-}
-
 /// Huella de "esta lista" (una lista de reproducción, un género, Favoritas, la
 /// biblioteca, la búsqueda…), **sin mirar qué canciones tiene**.
 ///
@@ -378,20 +344,9 @@ class QueueStore {
     _save();
   }
 
-  /// Deja las colas como si no se hubiera reproducido nada (ver
-  /// [queuesAfterStop]). Espera a que se guarde en disco: después de esto la
-  /// app puede cerrarse.
-  Future<void> closeAfterStop() async {
-    final freshId = newQueueId([for (final queue in queues.value) queue.id]);
-    queues.value = queuesAfterStop(
-      queues.value,
-      activeId: activeId.value,
-      freshId: freshId,
-      nowMs: DateTime.now().millisecondsSinceEpoch,
-    );
-    activeId.value = freshId;
-    await _save();
-  }
+  /// Espera a que lo último que se cambió esté escrito en disco. Hace falta
+  /// antes de cerrar la app a la fuerza (el ■ de la notificación).
+  Future<void> flush() => _save();
 
   /// Pone [id] primera: es la cola principal.
   void makeMain(String id) {

@@ -236,8 +236,8 @@ class AudioService {
         player: _player,
         onNext: playNext,
         onPrevious: playPrevious,
-        // El ■ es "terminé de escuchar": no queda ninguna cola.
-        onStop: stopAndForget,
+        // El ■ cierra la app, pero la cola queda como estaba para retomarla.
+        onStop: stopAndKeep,
         onPlay: resume,
         currentPath: () => currentFile?.path,
       ),
@@ -1169,12 +1169,14 @@ class AudioService {
     }
   }
 
-  /// El botón ■ de la notificación: corta, vacía el reproductor y deja sin
-  /// ninguna cola guardada (salvo las que la persona fijó o tocó a mano). El
-  /// aleatorio y el bucle son preferencias y se conservan.
-  Future<void> stopAndForget() async {
-    await clearQueue();
-    await QueueStore.instance.closeAfterStop();
+  /// El botón ■ de la notificación: corta y deja anotado todo (la cola con su
+  /// canción, segundo, aleatorio y bucle) para que, al volver a abrir la app o
+  /// al conectar los auriculares, se pueda seguir donde quedó. La app se cierra
+  /// justo después, así que todo se escribe en disco antes de volver.
+  Future<void> stopAndKeep() async {
+    if (_queue.isNotEmpty) _parkActive();
+    await clearQueue(forgetSession: false);
+    await QueueStore.instance.flush();
   }
 
   /// Vacía la cola.

@@ -14,7 +14,7 @@ import '../library/favorites_repository.dart';
 /// Muestra carátula, título, artista, barra de progreso y los botones
 /// ♥ favorita · anterior · reproducir/pausa · siguiente · cerrar.
 ///
-/// El ■ corta la reproducción, borra las colas y cierra la app (con su
+/// El ■ corta la reproducción, guarda la cola y cierra la app (con su
 /// notificación).
 class PlayerHandler extends BaseAudioHandler with SeekHandler {
   PlayerHandler({
@@ -170,7 +170,7 @@ class PlayerHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToPrevious() => _onPrevious();
 
-  /// Botón ■ de la notificación: corta la reproducción, vacía las colas y
+  /// Botón ■ de la notificación: corta la reproducción, guarda la cola y
   /// cierra la app. La notificación no se puede quitar sin terminar el
   /// proceso (ver [AppExit]).
   @override
