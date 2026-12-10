@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
+import 'app_exit.dart';
 import 'audio_outputs.dart';
 
 import '../library/favorites_repository.dart';
@@ -14,7 +14,8 @@ import '../library/favorites_repository.dart';
 /// Muestra carátula, título, artista, barra de progreso y los botones
 /// ♥ favorita · anterior · reproducir/pausa · siguiente · cerrar.
 ///
-/// El ■ corta la reproducción, saca la notificación y cierra la app.
+/// El ■ corta la reproducción, borra las colas y cierra la app (con su
+/// notificación).
 class PlayerHandler extends BaseAudioHandler with SeekHandler {
   PlayerHandler({
     required AudioPlayer player,
@@ -169,8 +170,9 @@ class PlayerHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToPrevious() => _onPrevious();
 
-  /// Botón ■ de la notificación: corta la reproducción, vacía la cola y
-  /// saca la notificación (la app deja de correr en segundo plano).
+  /// Botón ■ de la notificación: corta la reproducción, vacía las colas y
+  /// cierra la app. La notificación no se puede quitar sin terminar el
+  /// proceso (ver [AppExit]).
   @override
   Future<void> stop() async {
     _stopping = true;
@@ -188,7 +190,7 @@ class PlayerHandler extends BaseAudioHandler with SeekHandler {
     }
     await super.stop();
     // Y cierra la app: el ■ es "terminé de escuchar", no "pausa".
-    await SystemNavigator.pop();
+    await AppExit.close();
   }
 
   @override

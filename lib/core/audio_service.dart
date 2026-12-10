@@ -236,8 +236,8 @@ class AudioService {
         player: _player,
         onNext: playNext,
         onPrevious: playPrevious,
-        // El ■ cierra la app, pero no se olvida de dónde quedó.
-        onStop: () => clearQueue(forgetSession: false),
+        // El ■ es "terminé de escuchar": no queda ninguna cola.
+        onStop: stopAndForget,
         onPlay: resume,
         currentPath: () => currentFile?.path,
       ),
@@ -958,9 +958,15 @@ class AudioService {
       store.update(
         active.copyWith(
           source: source,
-          name: label != null && isDefaultQueueName(active.name)
-              ? uniqueQueueName(label, names)
-              : null,
+          name: recycledQueueName(
+            currentName: active.name,
+            edited: active.edited,
+            label: label,
+            otherNames: [
+              for (final queue in store.queues.value)
+                if (queue.id != active.id) queue.name,
+            ],
+          ),
           updatedMs: DateTime.now().millisecondsSinceEpoch,
           edited: false,
         ),
@@ -1164,13 +1170,18 @@ class AudioService {
     }
   }
 
+  /// El botón ■ de la notificación: corta, vacía el reproductor y deja sin
+  /// ninguna cola guardada (salvo las que la persona fijó o tocó a mano). El
+  /// aleatorio y el bucle son preferencias y se conservan.
+  Future<void> stopAndForget() async {
+    await clearQueue();
+    await QueueStore.instance.closeAfterStop();
+  }
+
   /// Vacía la cola.
   ///
-  /// [forgetSession] borra además la sesión guardada en disco. El botón ■ de
-  /// la notificación pasa `false`: cierra la app, pero la próxima vez tiene
-  /// que retomar donde quedó. Borrarla ahí era lo que hacía que al volver a
-  /// entrar la app apareciera como recién instalada, sin canción, sin
-  /// aleatorio y sin bucle.
+  /// [forgetSession] borra además la sesión guardada en disco; con `false`
+  /// queda anotado en qué canción y segundo iba, para retomarla.
   Future<void> clearQueue({bool forgetSession = true}) async {
     if (!forgetSession && _queue.isNotEmpty) {
       // Antes de vaciar: dejar anotado en qué canción y en qué segundo quedó.
@@ -1191,12 +1202,10 @@ class AudioService {
     artworkBytesNotifier.value = null;
     _handler?.clearItem();
     if (forgetSession) {
-      unawaited(
-        AppSettings.instance.saveSession(
-          queue: <String>[],
-          index: 0,
-          positionMs: 0,
-        ),
+      await AppSettings.instance.saveSession(
+        queue: <String>[],
+        index: 0,
+        positionMs: 0,
       );
     }
     await _player.stop();

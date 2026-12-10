@@ -101,6 +101,18 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **El ■ de la notificación dejaba la notificación, las colas y el nombre de
+  la lista anterior.** Con `androidStopForegroundOnPause: false` (que la app
+  necesita para seguir con controles en pausa) el plugin no ofrece forma de
+  quitar la notificación, y `SystemNavigator.pop()` solo cierra la pantalla.
+  Ahora `AppExit.close()` llama a `closeApp` del lado nativo
+  (`finishAndRemoveTask` y fin del proceso). Además `AudioService.stopAndForget`
+  vacía el reproductor y deja sin colas (`queuesAfterStop`: se conservan solo
+  las fijadas o editadas; la activa queda vacía como "Cola N"), y una cola
+  vacía que vuelve a usarse toma el nombre de lo que suena
+  (`recycledQueueName`) en vez de conservar el de la lista anterior. Cambio de
+  comportamiento: el ■ ya no retoma la última sesión al abrir; el aleatorio y
+  el bucle sí se recuerdan.
 - **La barra rápida de Canciones pegaba saltos al arrastrarla.** Con una
   grabación se vio que el número oscilaba (170 ↔ 193) con el dedo casi quieto:
   cada salto de la lista disparaba el esconder/mostrar de la barra del título,

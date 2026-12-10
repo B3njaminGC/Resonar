@@ -474,6 +474,10 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "batteryExempt" -> result.success(isBatteryExempt())
+                    "closeApp" -> {
+                        result.success(true)
+                        closeApp()
+                    }
                     "requestBatteryExemption" ->
                         try {
                             requestBatteryExemption()
@@ -533,6 +537,22 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    /**
+     * Cierra la app por completo: la pantalla y el proceso. Hace falta porque
+     * la notificación de música (que sigue aunque se pause) no se puede quitar
+     * de otra forma; si solo se cierra la pantalla queda sin controles.
+     */
+    private fun closeApp() {
+        try {
+            finishAndRemoveTask()
+        } catch (error: Throwable) {
+        }
+        // Un momento para que Flutter termine de escribir lo último.
+        Handler(Looper.getMainLooper()).postDelayed({
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }, 600)
     }
 
     private fun isBatteryExempt(): Boolean {

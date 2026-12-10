@@ -159,6 +159,63 @@ String uniqueQueueName(String? base, Iterable<String> existing) {
   return '$clean $number';
 }
 
+/// Nombre que toma la cola activa cuando no había nada cargado y se empieza
+/// a reproducir [label].
+///
+/// Si la persona le puso nombre o la tocó a mano ([edited]) se respeta; si no,
+/// toma el de lo que suena ahora. Antes conservaba el de la lista anterior, y
+/// al reproducir cualquier cosa la cola aparecía con el nombre de otra.
+/// [otherNames] son los nombres de las demás colas (no el suyo).
+String recycledQueueName({
+  required String currentName,
+  required bool edited,
+  required String? label,
+  required Iterable<String> otherNames,
+}) {
+  if (edited) return currentName;
+  final clean = label?.trim() ?? '';
+  if (clean.isEmpty) {
+    return isDefaultQueueName(currentName)
+        ? currentName
+        : nextQueueName(otherNames);
+  }
+  return uniqueQueueName(clean, otherNames);
+}
+
+/// Las colas que quedan al cerrar con el ■ de la notificación: ninguna.
+///
+/// La activa se reemplaza (en su mismo lugar) por una vacía y sin nombre
+/// propio; las automáticas se van. Se conservan solo las que la persona
+/// fijó o tocó a mano, que son suyas.
+List<SavedQueue> queuesAfterStop(
+  Iterable<SavedQueue> queues, {
+  required String activeId,
+  required String freshId,
+  required int nowMs,
+}) {
+  final kept = [
+    for (final queue in queues)
+      if (queue.id != activeId && (queue.pinned || queue.edited)) queue,
+  ];
+  final fresh = SavedQueue(
+    id: freshId,
+    name: nextQueueName([for (final queue in kept) queue.name]),
+    updatedMs: nowMs,
+  );
+  final result = <SavedQueue>[];
+  var placed = false;
+  for (final queue in queues) {
+    if (queue.id == activeId) {
+      result.add(fresh);
+      placed = true;
+    } else if (queue.pinned || queue.edited) {
+      result.add(queue);
+    }
+  }
+  if (!placed) result.insert(0, fresh);
+  return result;
+}
+
 /// Huella de "esta lista" (una lista de reproducción, un género, Favoritas, la
 /// biblioteca, la búsqueda…), **sin mirar qué canciones tiene**.
 ///
@@ -321,6 +378,21 @@ class QueueStore {
     _save();
   }
 
+  /// Deja las colas como si no se hubiera reproducido nada (ver
+  /// [queuesAfterStop]). Espera a que se guarde en disco: después de esto la
+  /// app puede cerrarse.
+  Future<void> closeAfterStop() async {
+    final freshId = newQueueId([for (final queue in queues.value) queue.id]);
+    queues.value = queuesAfterStop(
+      queues.value,
+      activeId: activeId.value,
+      freshId: freshId,
+      nowMs: DateTime.now().millisecondsSinceEpoch,
+    );
+    activeId.value = freshId;
+    await _save();
+  }
+
   /// Pone [id] primera: es la cola principal.
   void makeMain(String id) {
     final queue = byId(id);
@@ -402,9 +474,11 @@ class QueueStore {
     _save();
   }
 
-  void _save() {
+  Future<void> _save() async {
     final settings = AppSettings.instance;
-    settings.setSavedQueues([for (final queue in queues.value) queue.toMap()]);
-    settings.setActiveQueueId(activeId.value);
+    await settings.setSavedQueues([
+      for (final queue in queues.value) queue.toMap(),
+    ]);
+    await settings.setActiveQueueId(activeId.value);
   }
 }

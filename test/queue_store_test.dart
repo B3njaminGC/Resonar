@@ -330,4 +330,135 @@ void main() {
       expect(queueToEvict(solo, 'b'), isNull);
     });
   });
+
+  group('recycledQueueName', () {
+    test('toma el nombre de lo que suena si nadie la tocó', () {
+      expect(
+        recycledQueueName(
+          currentName: 'Random',
+          edited: false,
+          label: 'Biblioteca',
+          otherNames: const ['Gym'],
+        ),
+        'Biblioteca',
+      );
+    });
+
+    test('si la persona la tocó o renombró, se respeta', () {
+      expect(
+        recycledQueueName(
+          currentName: 'Mi cola',
+          edited: true,
+          label: 'Biblioteca',
+          otherNames: const [],
+        ),
+        'Mi cola',
+      );
+    });
+
+    test('sin nombre para poner, una vieja vuelve a ser "Cola N"', () {
+      expect(
+        recycledQueueName(
+          currentName: 'Random',
+          edited: false,
+          label: null,
+          otherNames: const [],
+        ),
+        'Cola 1',
+      );
+      expect(
+        recycledQueueName(
+          currentName: 'Cola 3',
+          edited: false,
+          label: '  ',
+          otherNames: const ['Gym'],
+        ),
+        'Cola 3',
+      );
+    });
+
+    test('no repite el nombre de otra cola', () {
+      expect(
+        recycledQueueName(
+          currentName: 'Random',
+          edited: false,
+          label: 'Gym',
+          otherNames: const ['Gym'],
+        ),
+        'Gym 2',
+      );
+    });
+
+    test('volver a reproducir la misma lista conserva su nombre', () {
+      // El nombre propio no cuenta como "otra cola": no se vuelve "Random 2".
+      expect(
+        recycledQueueName(
+          currentName: 'Random',
+          edited: false,
+          label: 'Random',
+          otherNames: const ['Gym'],
+        ),
+        'Random',
+      );
+    });
+  });
+
+  group('queuesAfterStop', () {
+    SavedQueue q(String id, {bool pinned = false, bool edited = false}) =>
+        SavedQueue(id: id, name: id, pinned: pinned, edited: edited);
+
+    test('no queda ninguna: solo una vacía y sin nombre propio', () {
+      final result = queuesAfterStop(
+        [q('Random'), q('Gym'), q('Rock')],
+        activeId: 'Random',
+        freshId: 'nueva',
+        nowMs: 5,
+      );
+      expect(result, hasLength(1));
+      expect(result.single.id, 'nueva');
+      expect(result.single.name, 'Cola 1');
+      expect(result.single.paths, isEmpty);
+      expect(result.single.source, '');
+    });
+
+    test('la activa se reemplaza en su mismo lugar', () {
+      final result = queuesAfterStop(
+        [q('fija', pinned: true), q('Random'), q('mia', edited: true)],
+        activeId: 'Random',
+        freshId: 'nueva',
+        nowMs: 5,
+      );
+      expect([for (final queue in result) queue.id], ['fija', 'nueva', 'mia']);
+    });
+
+    test('las fijadas y las tocadas a mano se conservan', () {
+      final result = queuesAfterStop(
+        [q('Random'), q('fija', pinned: true), q('mia', edited: true), q('auto')],
+        activeId: 'Random',
+        freshId: 'nueva',
+        nowMs: 5,
+      );
+      expect([for (final queue in result) queue.id], ['nueva', 'fija', 'mia']);
+    });
+
+    test('el nombre de la vacía no choca con las que se conservan', () {
+      final result = queuesAfterStop(
+        [q('Cola 1', pinned: true), q('Random')],
+        activeId: 'Random',
+        freshId: 'nueva',
+        nowMs: 5,
+      );
+      expect(result.last.name, 'Cola 2');
+    });
+
+    test('si la activa no está, igual queda una vacía primera', () {
+      final result = queuesAfterStop(
+        [q('fija', pinned: true)],
+        activeId: 'zzz',
+        freshId: 'nueva',
+        nowMs: 5,
+      );
+      expect([for (final queue in result) queue.id], ['nueva', 'fija']);
+    });
+  });
 }

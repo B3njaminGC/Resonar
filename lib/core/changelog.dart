@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 96,
+      title: 'El ■ cierra todo de verdad',
+      fixes: [
+        'Al apretar ■ en la notificación, la notificación ahora desaparece '
+            '(antes quedaba sin controles).',
+        'Después del ■ no queda ninguna cola: solo una vacía. Se conservan '
+            'las que fijaste o editaste a mano. El aleatorio y el bucle se '
+            'siguen recordando.',
+        'Al reproducir algo después de cerrar, la cola ya no aparece con el '
+            'nombre de la lista anterior: toma el de lo que suena.',
+      ],
+    ),
+    ChangelogEntry(
       build: 95,
       title: 'La cola te cuenta cuánto falta',
       news: [
