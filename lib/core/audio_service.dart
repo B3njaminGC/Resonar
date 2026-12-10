@@ -951,7 +951,6 @@ class AudioService {
     if (active == null || files.isEmpty) return;
     final source =
         sourceKey ?? fingerprintOf([for (final file in files) file.path]);
-    final names = [for (final queue in store.queues.value) queue.name];
 
     if (_queue.isEmpty) {
       // No había nada cargado: esta lista pasa a ser el origen de la cola.
