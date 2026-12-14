@@ -29,6 +29,18 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 101,
+      title: 'El aleatorio se vuelve a mezclar en cada vuelta',
+      fixes: [
+        'Con aleatorio y repetir cola, la lista daba la vuelta siempre en el '
+            'mismo orden. Ahora, cuando empieza la última canción, esa pasa a '
+            'ser la primera y el resto se mezcla de nuevo, sin cortar el '
+            'audio.',
+        'Sin repetir cola, al terminar la lista la nueva mezcla ya no '
+            'arranca con la canción que acaba de sonar.',
+      ],
+    ),
+    ChangelogEntry(
       build: 100,
       title: 'El ■ cierra de verdad y la cola queda',
       fixes: [

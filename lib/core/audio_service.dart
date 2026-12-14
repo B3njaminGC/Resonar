@@ -17,6 +17,7 @@ import 'artwork_cache.dart';
 import 'equalizer.dart';
 import 'player_handler.dart';
 import 'queue_store.dart';
+import 'shuffle_order.dart';
 
 /// Canal con el código nativo de Android para las cosas de audio que Flutter
 /// no puede hacer solo: subir el volumen, abrir el ecualizador del sistema y
@@ -678,9 +679,14 @@ class AudioService {
   Future<void> _onQueueFinished() async {
     try {
       if (shuffleNotifier.value && _queue.length > 1) {
-        // Vuelta completa: recién acá se baraja de nuevo.
+        // Vuelta completa: recién acá se baraja de nuevo, y sin arrancar con
+        // la que acaba de terminar.
         await _loadPlaylist(
-          List<File>.of(_queue)..shuffle(math.Random()),
+          shuffledAfterEnd(
+            _queue,
+            _queue[_currentIndex.clamp(0, _queue.length - 1)],
+            math.Random(),
+          ),
           0,
         );
         return;
@@ -761,9 +767,36 @@ class AudioService {
     _currentIndex = index;
     _publishCurrent();
     unawaited(_levelCurrentTrack());
+    if (shouldReshuffleOnLast(
+      shuffle: shuffleNotifier.value,
+      loopAll: loopNotifier.value == LoopMode.all,
+      length: _queue.length,
+      index: index,
+    )) {
+      unawaited(_reshuffleForNextLap());
+    }
     final settings = AppSettings.instance;
     if (index != settings.lastIndex) {
       unawaited(settings.saveSession(index: index, positionMs: 0));
+    }
+  }
+
+  bool _reshuffling = false;
+
+  /// Empezó la última canción con aleatorio y repetir cola: se vuelve a
+  /// mezclar para que la vuelta siguiente no sea igual. La que suena pasa a
+  /// ser la primera y el resto se mezcla (sin cortar el audio, ver
+  /// [_reorderInPlace]).
+  Future<void> _reshuffleForNextLap() async {
+    if (_reshuffling) return;
+    _reshuffling = true;
+    try {
+      final next = reshuffledFrom(_queue, _currentIndex, math.Random());
+      if (await _reorderInPlace(next, 0)) {
+        AudioLog.add('aleatorio: nueva vuelta, mezcla de nuevo');
+      }
+    } finally {
+      _reshuffling = false;
     }
   }
 

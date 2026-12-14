@@ -101,6 +101,14 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **El aleatorio daba la vuelta siempre en el mismo orden.** La cola se
+  mezcla una sola vez al activarlo; con repetir cola (`LoopMode.all`) el
+  reproductor nunca llegaba a `completed`, así que `_onQueueFinished` (que sí
+  vuelve a mezclar) no corría. Ahora `_onIndexChanged` detecta el arranque de
+  la última canción (`shouldReshuffleOnLast`) y `_reshuffleForNextLap` deja la
+  que suena primera y mezcla el resto (`reshuffledFrom`) con
+  `_reorderInPlace`, sin cortar el audio. Sin repetir cola, la mezcla de fin
+  de lista evita arrancar con la que acaba de sonar (`shuffledAfterEnd`).
 - **El ■ de la notificación dejaba la notificación y la cola con el nombre de
   la lista anterior.** Con `androidStopForegroundOnPause: false` (que la app
   necesita para seguir con controles en pausa) el plugin no ofrece forma de
