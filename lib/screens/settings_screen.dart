@@ -13,6 +13,7 @@ import '../library/library_repository.dart';
 import '../library/track_index.dart';
 import '../core/widget_bridge.dart';
 import '../theme/theme_controller.dart';
+import '../theme/theme_presets.dart';
 import 'changelog_screen.dart';
 import 'equalizer_screen.dart';
 import 'folders_screen.dart';
@@ -244,6 +245,66 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
   );
 
+  /// Una fila para elegir un tema completo ([preset] `null` es el Clásico).
+  Widget _presetTile(
+    BuildContext context,
+    AppThemeController theme,
+    ThemePreset? preset,
+  ) {
+    final selected = theme.preset?.id == preset?.id;
+    final swatches = preset == null
+        ? [
+            Colors.white,
+            AppThemeController.accents[theme.accentIndex].color,
+            const Color(0xFF121212),
+          ]
+        : [preset.background, preset.accent, preset.text];
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => theme.setPreset(preset?.id ?? classicThemeId),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            for (final color in swatches)
+              Container(
+                width: 18,
+                height: 18,
+                margin: const EdgeInsets.only(right: 4),
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.grey.withValues(alpha: 0.5)),
+                ),
+              ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    preset?.name ?? 'Clásico',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    preset?.blurb ??
+                        'Claro, oscuro o AMOLED, con el acento que elijas.',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+            if (selected)
+              Icon(
+                Icons.check_circle,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _appearanceCard() {
     final theme = AppThemeController.instance;
     return ListenableBuilder(
@@ -255,6 +316,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('Tema', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              _presetTile(context, theme, null),
+              for (final preset in themePresets)
+                _presetTile(context, theme, preset),
+              const SizedBox(height: 12),
+              if (theme.preset == null) ...[
+              const Text('Modo', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -297,13 +365,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                           child: theme.accentIndex == i
-                              ? const Icon(Icons.check, color: Colors.white)
+                              ? Icon(Icons.check, color: Theme.of(context).colorScheme.onPrimary)
                               : null,
                         ),
                       ),
                     ),
                 ],
               ),
+              ] else
+                const Text(
+                  'Este tema trae sus propios colores y su propio modo. Para '
+                  'elegir modo claro, oscuro o AMOLED y un color de acento, '
+                  'volvé al tema "Clásico".',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

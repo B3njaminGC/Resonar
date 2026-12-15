@@ -77,6 +77,9 @@ class _LibraryScreenState extends State<LibraryScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final barText = theme.appBarTheme.foregroundColor ?? Colors.white;
+    final onAccent = theme.colorScheme.onPrimary;
     return AnimatedBackdrop(
       child: Scaffold(
       // Transparente para que se vea el fondo animado de atrás.
@@ -91,7 +94,7 @@ class _LibraryScreenState extends State<LibraryScreen>
           // Pestañas como "píldoras": la elegida queda en una cápsula suave,
           // sin la rayita de abajo ni la línea divisoria de Material.
           indicator: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: barText.withValues(alpha: 0.18),
             borderRadius: BorderRadius.circular(18),
           ),
           indicatorSize: TabBarIndicatorSize.tab,
@@ -100,8 +103,8 @@ class _LibraryScreenState extends State<LibraryScreen>
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
           labelPadding: const EdgeInsets.symmetric(horizontal: 16),
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          labelColor: barText,
+          unselectedLabelColor: barText.withValues(alpha: 0.7),
           labelStyle: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -127,7 +130,7 @@ class _LibraryScreenState extends State<LibraryScreen>
               heroTag: null,
               onPressed: () => _showPlaylistActions(context),
               backgroundColor: context.accent,
-              foregroundColor: Colors.white,
+              foregroundColor: onAccent,
               tooltip: 'Nueva lista o importar',
               child: const Icon(Icons.add),
             )
@@ -136,7 +139,7 @@ class _LibraryScreenState extends State<LibraryScreen>
               heroTag: null,
               onPressed: () => showGenreFormDialog(context),
               backgroundColor: context.accent,
-              foregroundColor: Colors.white,
+              foregroundColor: onAccent,
               tooltip: 'Crear género',
               child: const Icon(Icons.add),
             )

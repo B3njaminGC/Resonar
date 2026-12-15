@@ -7,6 +7,8 @@ const List<String> backupSettingKeys = [
   'accent_index',
   'dark_mode',
   'theme_mode',
+  'theme_preset',
+  'animated_backdrop',
   'dynamic_colors',
   'widget_style',
   'widget_opacity',

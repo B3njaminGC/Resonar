@@ -265,7 +265,10 @@ class _GenrePickerScreenState extends State<GenrePickerScreen> {
         title: Text('Agregar a ${widget.genreName}'),
         actions: [
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.white),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).appBarTheme.foregroundColor ??
+                  Colors.white,
+            ),
             onPressed: _selected.isEmpty || _busy ? null : _confirm,
             child: Text('Agregar (${_selected.length})'),
           ),

@@ -1,9 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
 import '../app_settings.dart';
 import '../../theme/accent.dart';
+import '../../theme/theme_controller.dart';
+import '../../theme/theme_presets.dart';
 
 /// Si el fondo animado está prendido (Ajustes → Apariencia). Es un aviso en
 /// vivo para que prenderlo o apagarlo se note al volver a la Biblioteca.
@@ -46,6 +49,24 @@ Color backdropBlobColor(Color accent, int index, {required double alpha}) {
   const shifts = [0.0, 28.0, -28.0];
   final shifted = hsl.withHue((hsl.hue + shifts[index % shifts.length]) % 360);
   return shifted.toColor().withValues(alpha: alpha);
+}
+
+/// Colores de las manchas: los del tema si tiene los suyos, y si no el acento
+/// con dos tonos vecinos. Ya llevan la transparencia puesta.
+List<Color> backdropColorsFor(
+  Color accent,
+  ThemePreset? preset, {
+  required double alpha,
+}) {
+  if (preset != null) {
+    return [
+      for (final color in preset.blobColors) color.withValues(alpha: alpha),
+    ];
+  }
+  return [
+    for (var i = 0; i < backdropBlobCount; i++)
+      backdropBlobColor(accent, i, alpha: alpha),
+  ];
 }
 
 /// Fondo con manchas de luz del color de acento que se mueven despacio.
@@ -103,10 +124,14 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final preset = AppThemeController.instance.preset;
+    final style = preset?.backdrop ?? BackdropStyle.blobs;
+    final accent = context.accent;
     return ValueListenableBuilder<bool>(
       valueListenable: BackdropSetting.enabled,
       builder: (context, enabled, child) {
-        if (!enabled) return child!;
+        if (!enabled || style == BackdropStyle.none) return child!;
+        final alpha = dark ? 0.30 : 0.20;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -115,8 +140,10 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
                 child: CustomPaint(
                   painter: _BackdropPainter(
                     animation: _controller,
-                    accent: context.accent,
-                    alpha: dark ? 0.30 : 0.20,
+                    colors: backdropColorsFor(accent, preset, alpha: alpha),
+                    gridColor: style == BackdropStyle.grid
+                        ? accent.withValues(alpha: 0.10)
+                        : null,
                   ),
                 ),
               ),
@@ -133,30 +160,61 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
 class _BackdropPainter extends CustomPainter {
   _BackdropPainter({
     required this.animation,
-    required this.accent,
-    required this.alpha,
+    required this.colors,
+    this.gridColor,
   }) : super(repaint: animation);
 
   final Animation<double> animation;
-  final Color accent;
-  final double alpha;
+
+  /// Un color por mancha, con su transparencia.
+  final List<Color> colors;
+
+  /// Si no es `null`, se dibuja además una cuadrícula que se desplaza.
+  final Color? gridColor;
+
+  static const double _cell = 36;
+
+  void _paintGrid(Canvas canvas, Size size, Color color) {
+    // Ocho celdas por ciclo: el desplazamiento cierra justo al repetirse.
+    final shift = (animation.value * 8 % 1) * _cell;
+    final path = Path();
+    for (var x = 0.0; x <= size.width; x += _cell) {
+      path
+        ..moveTo(x, 0)
+        ..lineTo(x, size.height);
+    }
+    for (var y = shift - _cell; y <= size.height; y += _cell) {
+      path
+        ..moveTo(0, y)
+        ..lineTo(size.width, y);
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final radius = size.longestSide * 0.62;
-    for (var i = 0; i < backdropBlobCount; i++) {
+    for (var i = 0; i < colors.length; i++) {
       final center = backdropBlobCenter(i, animation.value);
       final point = Offset(center.dx * size.width, center.dy * size.height);
-      final color = backdropBlobColor(accent, i, alpha: alpha);
+      final color = colors[i];
       final paint = Paint()
         ..shader = RadialGradient(
           colors: [color, color.withValues(alpha: 0)],
         ).createShader(Rect.fromCircle(center: point, radius: radius));
       canvas.drawCircle(point, radius, paint);
     }
+    final grid = gridColor;
+    if (grid != null) _paintGrid(canvas, size, grid);
   }
 
   @override
   bool shouldRepaint(_BackdropPainter old) =>
-      old.accent != accent || old.alpha != alpha;
+      old.gridColor != gridColor || !listEquals(old.colors, colors);
 }

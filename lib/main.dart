@@ -36,6 +36,7 @@ import 'screens/support_screen.dart';
 import 'theme/accent.dart';
 import 'theme/notice.dart';
 import 'theme/theme_controller.dart';
+import 'theme/theme_presets.dart';
 import 'update/update_prompt.dart';
 
 Future<void> main() async {
@@ -134,8 +135,12 @@ class _LocalMusicAppState extends State<LocalMusicApp> {
   }
 
   /// Interruptor rápido del menú: alterna entre claro y oscuro.
-  void _toggleTheme(bool currentlyDark) =>
-      _theme.setMode(currentlyDark ? 'light' : 'dark');
+  void _toggleTheme(bool currentlyDark) {
+    // El interruptor es del tema clásico: si había un tema completo, se vuelve
+    // al clásico para que el cambio se note.
+    unawaited(_theme.setPreset(classicThemeId));
+    unawaited(_theme.setMode(currentlyDark ? 'light' : 'dark'));
+  }
 
   @override
   Widget build(BuildContext context) {

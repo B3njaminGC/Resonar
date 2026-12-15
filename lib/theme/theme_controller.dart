@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_settings.dart';
+import 'theme_presets.dart';
 
 class AccentOption {
   const AccentOption(this.name, this.color);
@@ -35,11 +36,31 @@ class AppThemeController extends ChangeNotifier {
   String _mode = AppSettings.instance.themeMode;
   int _accentIndex = AppSettings.instance.accentIndex;
 
+  String _presetId = AppSettings.instance.themePreset;
+
+  /// El tema completo en uso, o `null` si es el clásico.
+  ThemePreset? get preset => themePresetById(_presetId);
+
+  Future<void> setPreset(String id) async {
+    final next = themePresetById(id)?.id ?? classicThemeId;
+    if (next == _presetId) return;
+    _presetId = next;
+    notifyListeners();
+    await AppSettings.instance.setThemePreset(next);
+  }
+
   String get mode => _mode;
   int get accentIndex => _accentIndex.clamp(0, accents.length - 1);
-  Color get accent => accents[accentIndex].color;
+  Color get accent => preset?.accent ?? accents[accentIndex].color;
 
-  ThemeMode get themeMode => switch (_mode) {
+  ThemeMode get themeMode => switch (preset) {
+    final ThemePreset p => p.brightness == Brightness.dark
+        ? ThemeMode.dark
+        : ThemeMode.light,
+    null => _classicThemeMode,
+  };
+
+  ThemeMode get _classicThemeMode => switch (_mode) {
     'light' => ThemeMode.light,
     'dark' || 'amoled' => ThemeMode.dark,
     _ => ThemeMode.system,
@@ -59,7 +80,98 @@ class AppThemeController extends ChangeNotifier {
     await AppSettings.instance.setAccentIndex(index);
   }
 
+  /// Arma el [ThemeData] de un tema completo.
+  ThemeData _presetTheme(ThemePreset p) {
+    final dark = p.brightness == Brightness.dark;
+    final raised = Color.alphaBlend(p.text.withValues(alpha: 0.07), p.surface);
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: p.accent,
+          brightness: p.brightness,
+        ).copyWith(
+          primary: p.accent,
+          onPrimary: p.onAccent,
+          surface: p.surface,
+          onSurface: p.text,
+          surfaceContainer: p.surface,
+          surfaceContainerHigh: p.surface,
+          surfaceContainerHighest: raised,
+        );
+    final base = ThemeData(brightness: p.brightness, useMaterial3: true);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(p.radius),
+      side: p.bordered
+          ? BorderSide(color: p.text.withValues(alpha: 0.35))
+          : BorderSide.none,
+    );
+    return base.copyWith(
+      colorScheme: scheme,
+      primaryColor: p.accent,
+      scaffoldBackgroundColor: p.background,
+      canvasColor: p.background,
+      cardColor: p.surface,
+      dividerColor: p.text.withValues(alpha: 0.14),
+      textTheme: base.textTheme.apply(
+        fontFamily: p.fontFamily,
+        bodyColor: p.text,
+        displayColor: p.text,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.appBar,
+        foregroundColor: p.onAppBar,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(p.radius + 4),
+          ),
+          side: p.bordered
+              ? BorderSide(color: p.text.withValues(alpha: 0.35))
+              : BorderSide.none,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          shape: shape,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          shape: shape,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: p.text,
+          side: BorderSide(color: p.text.withValues(alpha: 0.4)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(p.radius),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: p.accent,
+        foregroundColor: p.onAccent,
+        shape: shape,
+      ),
+      snackBarTheme: _snackBarTheme(
+        background: dark ? p.surface : p.text,
+        foreground: dark ? p.text : p.surface,
+      ),
+    );
+  }
+
   ThemeData light() {
+    final preset = this.preset;
+    if (preset != null) return _presetTheme(preset);
     final scheme = ColorScheme.fromSeed(
       seedColor: accent,
       brightness: Brightness.light,
@@ -105,6 +217,8 @@ class AppThemeController extends ChangeNotifier {
   );
 
   ThemeData dark() {
+    final preset = this.preset;
+    if (preset != null) return _presetTheme(preset);
     final amoled = _mode == 'amoled';
     final scheme = ColorScheme.fromSeed(
       seedColor: accent,

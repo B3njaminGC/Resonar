@@ -10,6 +10,15 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Temas completos.** `ThemePreset` (`lib/theme/theme_presets.dart`): colores
+  de fondo, tarjetas, texto, acento y barra, tipografía (`serif`/`monospace`
+  del sistema, sin fuentes nuevas), redondez, borde y tipo de fondo
+  (`BackdropStyle`: manchas, cuadrícula o nada). Cinco temas: Vintage,
+  Terminal, Neón, Papel y Vinilo 70s, además del Clásico (que sigue con modo y
+  acento a elección). `AppThemeController.preset` / `setPreset` arman el
+  `ThemeData` (`_presetTheme`) y fijan el brillo del tema; se guarda en
+  `theme_preset` (entra en la copia de seguridad). Las pruebas controlan que
+  los textos tengan contraste suficiente en cada tema (`contrastRatio`).
 - **Fondo animado en la Biblioteca.** `AnimatedBackdrop`
   (`lib/core/widgets/animated_backdrop.dart`) dibuja tres degradados radiales
   del color de acento (y dos tonos vecinos) que recorren órbitas lentas (ciclo

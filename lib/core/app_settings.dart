@@ -43,6 +43,12 @@ class AppSettings {
 
   Future<void> setThemeMode(String value) => _box.put('theme_mode', value);
 
+  /// Tema completo elegido ('clasico' = el de siempre, con modo y acento).
+  String get themePreset =>
+      (_box.get('theme_preset') as String?) ?? 'clasico';
+
+  Future<void> setThemePreset(String value) => _box.put('theme_preset', value);
+
   int get accentIndex => (_box.get('accent_index') as num?)?.toInt() ?? 0;
 
   Future<void> setAccentIndex(int value) => _box.put('accent_index', value);

@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 104,
+      title: 'Temas completos',
+      news: [
+        'Ajustes → Apariencia → Tema: además del Clásico (claro, oscuro o '
+            'AMOLED con el acento que elijas), hay cinco temas que cambian '
+            'todo el aspecto: Vintage, Terminal, Neón, Papel y Vinilo 70s. '
+            'Cada uno trae sus colores, su tipografía, la redondez de los '
+            'botones y su propio fondo animado en la Biblioteca.',
+        'Un tema completo no usa el modo ni el acento del Clásico: para '
+            'elegirlos hay que volver a "Clásico".',
+      ],
+    ),
+    ChangelogEntry(
       build: 102,
       title: 'Fondo animado en la Biblioteca',
       news: [
