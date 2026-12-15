@@ -6,6 +6,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_settings.dart';
 import '../core/audio_service.dart';
+import '../core/widgets/animated_backdrop.dart';
 import '../features/local/duplicates_screen.dart';
 import '../features/local/library_actions.dart';
 import '../library/library_repository.dart';
@@ -316,6 +317,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _settings.setDynamicColors(value);
                   setState(() => _dynamicColors = value);
                 },
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: BackdropSetting.enabled,
+                builder: (context, enabled, _) => SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Fondo animado'),
+                  subtitle: const Text(
+                    'En la Biblioteca, manchas suaves del color de acento se '
+                    'mueven despacio de fondo.',
+                  ),
+                  value: enabled,
+                  onChanged: BackdropSetting.set,
+                ),
               ),
             ],
           ),

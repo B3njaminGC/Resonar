@@ -53,6 +53,13 @@ class AppSettings {
 
   Future<void> setDynamicColors(bool value) => _box.put('dynamic_colors', value);
 
+  /// Fondo de la Biblioteca con manchas del color de acento que se mueven.
+  bool get animatedBackdrop =>
+      _box.get('animated_backdrop', defaultValue: true) == true;
+
+  Future<void> setAnimatedBackdrop(bool value) =>
+      _box.put('animated_backdrop', value);
+
 
 
   /// Empezar a sonar solo al conectar unos auriculares o un parlante.

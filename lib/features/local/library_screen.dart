@@ -7,6 +7,7 @@ import 'playlist_screen.dart';
 import 'playlist_service.dart';
 import 'playlist_transfer.dart';
 import 'songs_tab.dart';
+import '../../core/widgets/animated_backdrop.dart';
 import '../../theme/accent.dart';
 
 /// Biblioteca: Canciones · Favoritas · Listas · Artistas · Álbumes · Géneros ·
@@ -76,7 +77,10 @@ class _LibraryScreenState extends State<LibraryScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AnimatedBackdrop(
+      child: Scaffold(
+      // Transparente para que se vea el fondo animado de atrás.
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: 0,
         automaticallyImplyLeading: false,
@@ -148,6 +152,7 @@ class _LibraryScreenState extends State<LibraryScreen>
           GroupsTab(mode: GroupMode.genre),
           GroupsTab(mode: GroupMode.source),
         ],
+      ),
       ),
     );
   }

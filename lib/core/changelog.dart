@@ -29,6 +29,16 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 102,
+      title: 'Fondo animado en la Biblioteca',
+      news: [
+        'La Biblioteca tiene un fondo con manchas suaves del color de acento '
+            'que se mueven despacio. Cambia solo cuando elegís otro color. Se '
+            'apaga en Ajustes → Apariencia → Fondo animado, y no se mueve si '
+            'el teléfono tiene las animaciones desactivadas.',
+      ],
+    ),
+    ChangelogEntry(
       build: 101,
       title: 'El aleatorio se vuelve a mezclar en cada vuelta',
       fixes: [
