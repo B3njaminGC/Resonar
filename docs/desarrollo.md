@@ -74,6 +74,7 @@ permisos ni red:
 | `loudness_test.dart` | cuánto se baja una canción según su sonoridad |
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
+| `animated_backdrop_test.dart` | recorrido de las manchas del fondo animado (cierra el ciclo sin saltos y se queda dentro de la pantalla) y sus colores |
 | `shuffle_order_test.dart` | nueva mezcla en cada vuelta del aleatorio: la que suena queda primera, cuándo se mezcla de nuevo y que el fin de lista no arranque con la última |
 | `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos, qué cola sacar al llegar al tope (sin tocar fijadas ni editadas), y qué nombre toma una cola vacía que se reutiliza (`recycledQueueName`) |
 

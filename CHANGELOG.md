@@ -10,6 +10,14 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Fondo animado en la Biblioteca.** `AnimatedBackdrop`
+  (`lib/core/widgets/animated_backdrop.dart`) dibuja tres degradados radiales
+  del color de acento (y dos tonos vecinos) que recorren órbitas lentas (ciclo
+  de 45 s, sin saltos al repetirse: `backdropBlobCenter`). Un solo
+  `CustomPaint` en su `RepaintBoundary`, sin desenfoques. No corre con las
+  animaciones del sistema desactivadas ni con el interruptor apagado
+  (Ajustes → "Fondo animado", `AppSettings.animatedBackdrop`, prendido por
+  defecto). El `Scaffold` de `LibraryScreen` pasó a ser transparente.
 - **Cola: "Guardar como lista" solo si no es ya una lista.**
   `playlistMatching` compara las canciones de la cola (como conjunto, sin
   importar el orden) con cada lista guardada; si coincide, en su lugar se
