@@ -29,6 +29,17 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 107,
+      title: 'Seis temas nuevos y miniaturas',
+      news: [
+        'Seis temas más: Océano, Bosque, Atardecer, Cyberpunk, Sakura y '
+            'Medianoche. En total son once, además del Clásico.',
+        'En Personalización, cada tema se muestra como una miniatura de la '
+            'app con sus colores, su letra, la forma de sus botones y su '
+            'fondo, para elegirlo de un vistazo.',
+      ],
+    ),
+    ChangelogEntry(
       build: 106,
       title: 'Más liviana en teléfonos modestos',
       fixes: [

@@ -75,7 +75,7 @@ permisos ni red:
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
 | `lru_and_perf_test.dart` | memoria de las últimas carátulas (`LruCache`), tamaño de decodificación de carátulas y el avance a 30 cuadros del fondo animado |
-| `theme_presets_test.dart` | los temas completos: ids únicos, contraste legible del texto, del acento y de la barra, y los colores del fondo animado |
+| `theme_presets_test.dart` | los temas completos: ids únicos, contraste legible del texto, del acento y de la barra, los colores del fondo animado y que las miniaturas del selector se dibujen sin desbordar |
 | `animated_backdrop_test.dart` | recorrido de las manchas del fondo animado (cierra el ciclo sin saltos y se queda dentro de la pantalla) y sus colores |
 | `shuffle_order_test.dart` | nueva mezcla en cada vuelta del aleatorio: la que suena queda primera, cuándo se mezcla de nuevo y que el fin de lista no arranque con la última |
 | `queue_store_test.dart` | guardar y leer una cola (tolerante a datos rotos), huella de la lista de origen, nombres automáticos, qué cola sacar al llegar al tope (sin tocar fijadas ni editadas), y qué nombre toma una cola vacía que se reutiliza (`recycledQueueName`) |

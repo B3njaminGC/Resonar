@@ -5,6 +5,7 @@ import '../core/widgets/animated_backdrop.dart';
 import '../theme/accent.dart';
 import '../theme/theme_controller.dart';
 import '../theme/theme_presets.dart';
+import 'theme_preview.dart';
 
 /// Todo lo que cambia cómo se ve la app, en un solo lugar: temas completos,
 /// modo claro/oscuro, color de acento y efectos. Lo que se agregue de
@@ -29,76 +30,37 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
     ),
   );
 
-  /// Una fila para elegir un tema completo ([preset] `null` es el Clásico).
-  Widget _presetTile(AppThemeController theme, ThemePreset? preset) {
-    final selected = theme.preset?.id == preset?.id;
-    final swatches = preset == null
-        ? [
-            Colors.white,
-            AppThemeController.accents[theme.accentIndex].color,
-            const Color(0xFF121212),
-          ]
-        : [preset.background, preset.accent, preset.text];
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => theme.setPreset(preset?.id ?? classicThemeId),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            for (final color in swatches)
-              Container(
-                width: 18,
-                height: 18,
-                margin: const EdgeInsets.only(right: 4),
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.grey.withValues(alpha: 0.5),
-                  ),
-                ),
-              ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    preset?.name ?? 'Clásico',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    preset?.blurb ??
-                        'Claro, oscuro o AMOLED, con el acento que elijas.',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
+  /// Todos los temas como miniaturas (la "carátula" de cada uno), de a dos.
+  Widget _themeGrid(AppThemeController theme) {
+    final mode = theme.mode;
+    final dark =
+        mode == 'dark' ||
+        mode == 'amoled' ||
+        (mode == 'system' &&
+            MediaQuery.platformBrightnessOf(context) == Brightness.dark);
+    final classic = classicPreviewPreset(
+      accent: AppThemeController.accents[theme.accentIndex].color,
+      dark: dark,
+      amoled: mode == 'amoled',
+    );
+    final width = (MediaQuery.sizeOf(context).width - 32 - 12) / 2;
+    final all = <ThemePreset>[classic, ...themePresets];
+    return Wrap(
+      spacing: 12,
+      runSpacing: 14,
+      children: [
+        for (final preset in all)
+          SizedBox(
+            width: width,
+            child: ThemePreview(
+              preset: preset,
+              selected: (theme.preset?.id ?? classicThemeId) == preset.id,
+              onTap: () => theme.setPreset(preset.id),
             ),
-            if (selected)
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-          ],
-        ),
-      ),
+          ),
+      ],
     );
   }
-
-  Widget _themeCard(AppThemeController theme) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _presetTile(theme, null),
-          for (final preset in themePresets) _presetTile(theme, preset),
-        ],
-      ),
-    ),
-  );
 
   Widget _modeCard(AppThemeController theme) => Card(
     child: Padding(
@@ -234,7 +196,7 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
           children: [
             _sectionTitle('TEMA'),
             const SizedBox(height: 8),
-            _themeCard(theme),
+            _themeGrid(theme),
             const SizedBox(height: 16),
             if (theme.preset == null) ...[
               _sectionTitle('MODO'),

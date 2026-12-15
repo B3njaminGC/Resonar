@@ -10,6 +10,13 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Seis temas más y selector con miniaturas.** Océano, Bosque, Atardecer,
+  Cyberpunk, Sakura y Medianoche (`themePresets`, ahora once). En
+  Personalización cada tema es una miniatura (`ThemePreview`,
+  `lib/screens/theme_preview.dart`) pintada con sus colores, tipografía,
+  redondez y estilo de fondo; la del Clásico sigue al acento y al modo en uso
+  (`classicPreviewPreset`). Las pruebas dibujan todas las miniaturas en tres
+  anchos para detectar desbordes.
 - **Pantalla "Personalización".** `PersonalizationScreen`
   (`lib/screens/personalization_screen.dart`) reúne temas, modo, acento y
   efectos, que estaban mezclados en la tarjeta "Apariencia" de Ajustes. Se
