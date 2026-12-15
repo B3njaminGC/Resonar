@@ -10,6 +10,11 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Pantalla "Personalización".** `PersonalizationScreen`
+  (`lib/screens/personalization_screen.dart`) reúne temas, modo, acento y
+  efectos, que estaban mezclados en la tarjeta "Apariencia" de Ajustes. Se
+  abre desde Ajustes y desde el menú lateral. Con un tema completo se ocultan
+  modo y acento (el tema trae los suyos).
 - **Temas completos.** `ThemePreset` (`lib/theme/theme_presets.dart`): colores
   de fondo, tarjetas, texto, acento y barra, tipografía (`serif`/`monospace`
   del sistema, sin fuentes nuevas), redondez, borde y tipo de fondo

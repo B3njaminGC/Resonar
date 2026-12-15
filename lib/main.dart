@@ -30,6 +30,7 @@ import 'library/track_index.dart';
 import 'lyrics/lyrics_service.dart';
 import 'screens/now_playing_screen.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/personalization_screen.dart';
 import 'screens/changelog_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/support_screen.dart';
@@ -301,6 +302,15 @@ class _MainContainerState extends State<MainContainer>
     );
   }
 
+  void _openPersonalization() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (context) => const PersonalizationScreen(),
+      ),
+    );
+  }
+
   void _openSupport() {
     Navigator.push<void>(
       context,
@@ -484,6 +494,14 @@ class _MainContainerState extends State<MainContainer>
                   size: 36,
                 ),
               ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: const Text('Personalización'),
+              onTap: () {
+                Navigator.pop(context);
+                _openPersonalization();
+              },
             ),
             ListTile(
               leading: const Icon(Icons.settings),

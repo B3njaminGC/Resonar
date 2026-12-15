@@ -6,20 +6,18 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../core/app_settings.dart';
 import '../core/audio_service.dart';
-import '../core/widgets/animated_backdrop.dart';
 import '../features/local/duplicates_screen.dart';
 import '../features/local/library_actions.dart';
 import '../library/library_repository.dart';
 import '../library/track_index.dart';
 import '../core/widget_bridge.dart';
-import '../theme/theme_controller.dart';
-import '../theme/theme_presets.dart';
 import 'changelog_screen.dart';
 import 'equalizer_screen.dart';
 import 'folders_screen.dart';
 import 'swap_devices_dialog.dart';
 import '../update/update_checker.dart';
 import '../update/update_prompt.dart';
+import 'personalization_screen.dart';
 import 'support_screen.dart';
 import '../theme/accent.dart';
 import '../theme/notice.dart';
@@ -48,7 +46,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late bool _pauseOnZero = _settings.pauseOnZeroVolume;
   late bool _raiseVolume = _settings.raiseVolumeOnPlay;
   late bool _playOnConnect = _settings.playOnHeadphoneConnect;
-  late bool _dynamicColors = _settings.dynamicColors;
   bool _checkingUpdate = false;
   bool _scanning = false;
 
@@ -245,174 +242,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ),
   );
 
-  /// Una fila para elegir un tema completo ([preset] `null` es el Clásico).
-  Widget _presetTile(
-    BuildContext context,
-    AppThemeController theme,
-    ThemePreset? preset,
-  ) {
-    final selected = theme.preset?.id == preset?.id;
-    final swatches = preset == null
-        ? [
-            Colors.white,
-            AppThemeController.accents[theme.accentIndex].color,
-            const Color(0xFF121212),
-          ]
-        : [preset.background, preset.accent, preset.text];
-    return InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: () => theme.setPreset(preset?.id ?? classicThemeId),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            for (final color in swatches)
-              Container(
-                width: 18,
-                height: 18,
-                margin: const EdgeInsets.only(right: 4),
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.5)),
-                ),
-              ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    preset?.name ?? 'Clásico',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    preset?.blurb ??
-                        'Claro, oscuro o AMOLED, con el acento que elijas.',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-            if (selected)
-              Icon(
-                Icons.check_circle,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _appearanceCard() {
-    final theme = AppThemeController.instance;
-    return ListenableBuilder(
-      listenable: theme,
-      builder: (context, _) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Tema', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              _presetTile(context, theme, null),
-              for (final preset in themePresets)
-                _presetTile(context, theme, preset),
-              const SizedBox(height: 12),
-              if (theme.preset == null) ...[
-              const Text('Modo', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final entry in AppThemeController.modeLabels.entries)
-                    ChoiceChip(
-                      label: Text(entry.value),
-                      selected: theme.mode == entry.key,
-                      onSelected: (_) => theme.setMode(entry.key),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Color de acento',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (var i = 0; i < AppThemeController.accents.length; i++)
-                    Semantics(
-                      label: AppThemeController.accents[i].name,
-                      button: true,
-                      child: GestureDetector(
-                        onTap: () => theme.setAccent(i),
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: AppThemeController.accents[i].color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: theme.accentIndex == i
-                                  ? Theme.of(context).colorScheme.onSurface
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
-                          ),
-                          child: theme.accentIndex == i
-                              ? Icon(Icons.check, color: Theme.of(context).colorScheme.onPrimary)
-                              : null,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              ] else
-                const Text(
-                  'Este tema trae sus propios colores y su propio modo. Para '
-                  'elegir modo claro, oscuro o AMOLED y un color de acento, '
-                  'volvé al tema "Clásico".',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Colores de la carátula'),
-                subtitle: const Text(
-                  'En "Sonando", el fondo y los botones toman el color de la '
-                  'canción que suena.',
-                ),
-                value: _dynamicColors,
-                onChanged: (value) {
-                  _settings.setDynamicColors(value);
-                  setState(() => _dynamicColors = value);
-                },
-              ),
-              ValueListenableBuilder<bool>(
-                valueListenable: BackdropSetting.enabled,
-                builder: (context, enabled, _) => SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Fondo animado'),
-                  subtitle: const Text(
-                    'En la Biblioteca, manchas suaves del color de acento se '
-                    'mueven despacio de fondo.',
-                  ),
-                  value: enabled,
-                  onChanged: BackdropSetting.set,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -433,9 +262,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          _sectionTitle('APARIENCIA'),
-          const SizedBox(height: 8),
-          _appearanceCard(),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.palette, color: context.accent),
+              title: const Text('Personalización'),
+              subtitle: const Text(
+                'Temas, modo claro u oscuro, color de acento y fondo.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PersonalizationScreen(),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           _sectionTitle('WIDGETS'),
           const SizedBox(height: 8),

@@ -29,6 +29,15 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 105,
+      title: 'Personalización en su propia sección',
+      news: [
+        'Nueva pantalla "Personalización" (en Ajustes y en el menú de la '
+            'izquierda) con todo junto: temas, modo claro u oscuro, color de '
+            'acento y efectos (colores de la carátula y fondo animado).',
+      ],
+    ),
+    ChangelogEntry(
       build: 104,
       title: 'Temas completos',
       news: [
