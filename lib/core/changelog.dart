@@ -29,6 +29,21 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 106,
+      title: 'Más liviana en teléfonos modestos',
+      fixes: [
+        'Las carátulas de las listas se cargan al tamaño en que se ven, no a '
+            'su tamaño original: gasta mucha menos memoria con bibliotecas '
+            'grandes.',
+        'Al volver a pasar por una lista ya no se vuelven a leer las '
+            'carátulas de cada canción.',
+        'El fondo animado se dibuja a 30 cuadros por segundo (se ve igual de '
+            'suave y gasta menos batería).',
+        'En teléfonos que Android marca como de poca memoria, el fondo '
+            'animado arranca apagado; se puede prender en Personalización.',
+      ],
+    ),
+    ChangelogEntry(
       build: 105,
       title: 'Personalización en su propia sección',
       news: [

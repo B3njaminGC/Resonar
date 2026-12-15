@@ -4,6 +4,8 @@ import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../lru_cache.dart';
+
 Uint8List? _readLocalArtwork(String path) {
   try {
     return readMetadata(File(path), getImage: true).pictures.firstOrNull?.bytes;
@@ -27,11 +29,20 @@ class TrackArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final decodeSize = artworkDecodeSize(
+      size,
+      MediaQuery.devicePixelRatioOf(context),
+    );
     final image = artworkBytes != null
         ? Image.memory(
             artworkBytes!,
             width: size,
             height: size,
+            // Se decodifica al tamaño con que se dibuja y no al de la imagen
+            // original: una tapa de 1500 px en un renglón de 45 ocupaba unos
+            // 9 MB en memoria por canción.
+            cacheWidth: decodeSize,
+            cacheHeight: decodeSize,
             fit: BoxFit.cover,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) => _placeholder(context),
@@ -60,6 +71,16 @@ class TrackArtwork extends StatelessWidget {
       child: Icon(Icons.graphic_eq_rounded, color: color, size: size * 0.38),
     );
   }
+}
+
+final LruCache<String, Future<Uint8List?>> _localArtworkCache = LruCache(80);
+
+/// A cuántos píxeles conviene decodificar una carátula que se dibuja con
+/// [logicalSize] en una pantalla de densidad [pixelRatio]; `null` si el
+/// tamaño no es finito (que se decodifique entera).
+int? artworkDecodeSize(double logicalSize, double pixelRatio) {
+  if (!logicalSize.isFinite || logicalSize <= 0) return null;
+  return (logicalSize * pixelRatio).ceil().clamp(1, 2048);
 }
 
 class LocalTrackArtwork extends StatefulWidget {
@@ -93,9 +114,17 @@ class _LocalTrackArtworkState extends State<LocalTrackArtwork> {
     if (oldWidget.file.path != widget.file.path) _loadArtwork();
   }
 
-  /// Carátula incrustada en el archivo (se lee en un isolate).
+  /// Carátula incrustada en el archivo (se lee en un isolate). Las últimas se
+  /// recuerdan, así volver a pasar por una lista no lanza otra lectura por
+  /// cada renglón.
   void _loadArtwork() {
-    _artwork = compute(_readLocalArtwork, widget.file.path);
+    final path = widget.file.path;
+    var future = _localArtworkCache.get(path);
+    if (future == null) {
+      future = compute(_readLocalArtwork, path);
+      _localArtworkCache.put(path, future);
+    }
+    _artwork = future;
   }
 
   @override

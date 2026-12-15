@@ -69,6 +69,47 @@ List<Color> backdropColorsFor(
   ];
 }
 
+/// Cuadros por segundo del fondo animado. El movimiento es lento, así que a
+/// 30 se ve igual de fluido que a 60 (o 120) y se dibuja la mitad o menos.
+const int backdropFps = 30;
+
+/// Duración de una vuelta completa del fondo.
+const Duration backdropCycle = Duration(seconds: 45);
+
+/// En qué paso de [steps] va un avance [progress] (0 a 1). Vuelve a 0 al
+/// cerrar el ciclo.
+int quantizedStep(double progress, int steps) =>
+    (progress * steps).floor() % steps;
+
+/// Avisa solo cuando el avance de [source] pasa al paso siguiente, no en cada
+/// cuadro de la pantalla.
+class SteppedProgress extends ChangeNotifier {
+  SteppedProgress(this._source, this.steps)
+    : _step = quantizedStep(_source.value, steps) {
+    _source.addListener(_onTick);
+  }
+
+  final Animation<double> _source;
+  final int steps;
+  int _step;
+
+  /// Avance (0 a 1) ya redondeado al paso.
+  double get value => _step / steps;
+
+  void _onTick() {
+    final next = quantizedStep(_source.value, steps);
+    if (next == _step) return;
+    _step = next;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _source.removeListener(_onTick);
+    super.dispose();
+  }
+}
+
 /// Fondo con manchas de luz del color de acento que se mueven despacio.
 ///
 /// Es barato: tres degradados radiales en un solo `CustomPaint` aislado en su
@@ -88,7 +129,11 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 45),
+    duration: backdropCycle,
+  );
+  late final SteppedProgress _progress = SteppedProgress(
+    _controller,
+    backdropCycle.inSeconds * backdropFps,
   );
   bool _reduceMotion = false;
 
@@ -117,6 +162,7 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
   @override
   void dispose() {
     BackdropSetting.enabled.removeListener(_sync);
+    _progress.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -139,7 +185,7 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
               child: RepaintBoundary(
                 child: CustomPaint(
                   painter: _BackdropPainter(
-                    animation: _controller,
+                    progress: _progress,
                     colors: backdropColorsFor(accent, preset, alpha: alpha),
                     gridColor: style == BackdropStyle.grid
                         ? accent.withValues(alpha: 0.10)
@@ -159,12 +205,12 @@ class _AnimatedBackdropState extends State<AnimatedBackdrop>
 
 class _BackdropPainter extends CustomPainter {
   _BackdropPainter({
-    required this.animation,
+    required this.progress,
     required this.colors,
     this.gridColor,
-  }) : super(repaint: animation);
+  }) : super(repaint: progress);
 
-  final Animation<double> animation;
+  final SteppedProgress progress;
 
   /// Un color por mancha, con su transparencia.
   final List<Color> colors;
@@ -176,7 +222,7 @@ class _BackdropPainter extends CustomPainter {
 
   void _paintGrid(Canvas canvas, Size size, Color color) {
     // Ocho celdas por ciclo: el desplazamiento cierra justo al repetirse.
-    final shift = (animation.value * 8 % 1) * _cell;
+    final shift = (progress.value * 8 % 1) * _cell;
     final path = Path();
     for (var x = 0.0; x <= size.width; x += _cell) {
       path
@@ -201,7 +247,7 @@ class _BackdropPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final radius = size.longestSide * 0.62;
     for (var i = 0; i < colors.length; i++) {
-      final center = backdropBlobCenter(i, animation.value);
+      final center = backdropBlobCenter(i, progress.value);
       final point = Offset(center.dx * size.width, center.dy * size.height);
       final color = colors[i];
       final paint = Paint()

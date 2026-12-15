@@ -59,6 +59,14 @@ class AppSettings {
 
   Future<void> setDynamicColors(bool value) => _box.put('dynamic_colors', value);
 
+  /// Ya se ajustaron los valores de fábrica a este teléfono (ver
+  /// `DeviceProfile`).
+  bool get deviceDefaultsApplied =>
+      _box.get('device_defaults_applied', defaultValue: false) == true;
+
+  Future<void> setDeviceDefaultsApplied(bool value) =>
+      _box.put('device_defaults_applied', value);
+
   /// Fondo de la Biblioteca con manchas del color de acento que se mueven.
   bool get animatedBackdrop =>
       _box.get('animated_backdrop', defaultValue: true) == true;

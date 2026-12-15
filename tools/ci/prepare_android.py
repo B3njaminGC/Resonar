@@ -474,6 +474,7 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "batteryExempt" -> result.success(isBatteryExempt())
+                    "isLowRam" -> result.success(isLowRamDevice())
                     "closeApp" -> {
                         result.success(true)
                         closeApp()
@@ -553,6 +554,12 @@ class MainActivity : AudioServiceActivity() {
         Handler(Looper.getMainLooper()).postDelayed({
             android.os.Process.killProcess(android.os.Process.myPid())
         }, 600)
+    }
+
+    /** Android marca así a los teléfonos con poca memoria. */
+    private fun isLowRamDevice(): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        return manager.isLowRamDevice
     }
 
     private fun isBatteryExempt(): Boolean {

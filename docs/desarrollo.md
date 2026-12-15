@@ -74,6 +74,7 @@ permisos ni red:
 | `loudness_test.dart` | cuánto se baja una canción según su sonoridad |
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
+| `lru_and_perf_test.dart` | memoria de las últimas carátulas (`LruCache`), tamaño de decodificación de carátulas y el avance a 30 cuadros del fondo animado |
 | `theme_presets_test.dart` | los temas completos: ids únicos, contraste legible del texto, del acento y de la barra, y los colores del fondo animado |
 | `animated_backdrop_test.dart` | recorrido de las manchas del fondo animado (cierra el ciclo sin saltos y se queda dentro de la pantalla) y sus colores |
 | `shuffle_order_test.dart` | nueva mezcla en cada vuelta del aleatorio: la que suena queda primera, cuándo se mezcla de nuevo y que el fin de lista no arranque con la última |
@@ -145,7 +146,10 @@ al repositorio**.
    permisos y widgets no lo cubre ninguna prueba automática. Por ejemplo, que
    el ■ de la notificación termine el proceso y la notificación desaparezca
    (`closeApp` en `tools/ci/prepare_android.py`) solo se comprueba en el
-   teléfono.
+   teléfono. Tampoco hay mediciones automáticas de rendimiento (fluidez,
+   memoria, batería): lo de `artworkDecodeSize`, `SteppedProgress` y
+   `DeviceProfile` se prueba como lógica, pero su efecto real se ve con el
+   perfilador de Flutter en teléfonos de gama baja.
 4. Si hace falta, editá las notas del release desde la web de GitHub.
 
 ## Widgets de pantalla de inicio

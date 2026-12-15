@@ -15,6 +15,7 @@ import 'core/loudness.dart';
 import 'core/audio_service.dart';
 import 'core/audio_outputs.dart';
 import 'core/battery_exemption.dart';
+import 'core/device_profile.dart';
 import 'core/widget_bridge.dart';
 import 'core/widgets/mini_player.dart';
 import 'features/local/library_screen.dart';
@@ -69,6 +70,7 @@ Future<void> main() async {
   TrackIndex.instance.bind(LibraryRepository.instance.paths);
   // Retoma la última canción y cola (en pausa).
   unawaited(AudioService().restoreLastSession());
+  unawaited(DeviceProfile.applyDefaults());
   PlayStats.instance.attach(AudioService());
   AudioService().startEndWatchdog();
   AudioService().startVolumeWatch();

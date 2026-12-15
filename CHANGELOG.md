@@ -123,6 +123,16 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **Menos memoria y CPU en teléfonos modestos.** `TrackArtwork` decodifica la
+  carátula al tamaño en que se dibuja (`artworkDecodeSize`, con `cacheWidth` y
+  `cacheHeight`; antes la imagen entera, ~9 MB por una tapa de 1500 px en un
+  renglón de 45). `LocalTrackArtwork` recuerda las últimas 80 lecturas
+  (`LruCache`) en vez de lanzar un isolate por renglón cada vez que se pasa
+  por la lista. El fondo animado se repinta a 30 cuadros por segundo
+  (`SteppedProgress`) en vez de en cada cuadro de la pantalla.
+  `DeviceProfile.applyDefaults` apaga de fábrica el fondo animado si
+  `ActivityManager.isLowRamDevice` es verdadero (una sola vez; se puede
+  prender después).
 - **El aleatorio daba la vuelta siempre en el mismo orden.** La cola se
   mezcla una sola vez al activarlo; con repetir cola (`LoopMode.all`) el
   reproductor nunca llegaba a `completed`, así que `_onQueueFinished` (que sí
