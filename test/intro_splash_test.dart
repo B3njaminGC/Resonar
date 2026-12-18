@@ -48,7 +48,11 @@ void main() {
     testWidgets('se muestra una vez y después deja ver la app', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          home: IntroGate(enabled: true, child: Text('app')),
+          home: IntroGate(
+            enabled: true,
+            accent: Colors.teal,
+            child: Text('app'),
+          ),
         ),
       );
       expect(find.byType(IntroSplash), findsOneWidget);
@@ -60,7 +64,11 @@ void main() {
       // En el mismo arranque no vuelve a aparecer.
       await tester.pumpWidget(
         const MaterialApp(
-          home: IntroGate(enabled: true, child: Text('otra')),
+          home: IntroGate(
+            enabled: true,
+            accent: Colors.teal,
+            child: Text('otra'),
+          ),
         ),
       );
       expect(find.byType(IntroSplash), findsNothing);

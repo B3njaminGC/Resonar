@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../theme/theme_controller.dart';
 
 /// Los momentos de la animación de inicio, todo en función del avance `t`
 /// (0 a 1). Funciones puras para poder probarlas sin dibujar nada.
@@ -52,10 +51,18 @@ class IntroTimeline {
 
 /// Pone la animación de inicio encima de la app, una sola vez por arranque.
 class IntroGate extends StatefulWidget {
-  const IntroGate({super.key, required this.enabled, required this.child});
+  const IntroGate({
+    super.key,
+    required this.enabled,
+    required this.accent,
+    required this.child,
+  });
 
   /// Si es `false` no se muestra (primer uso, animación apagada).
   final bool enabled;
+
+  /// Color de acento del tema en uso (anillos, barras y resplandor).
+  final Color accent;
   final Widget child;
 
   static bool _alreadyShown = false;
@@ -81,7 +88,7 @@ class _IntroGateState extends State<IntroGate> {
       fit: StackFit.expand,
       children: [
         widget.child,
-        if (show) IntroSplash(onDone: _done),
+        if (show) IntroSplash(accent: widget.accent, onDone: _done),
       ],
     );
   }
@@ -90,8 +97,9 @@ class _IntroGateState extends State<IntroGate> {
 /// La animación: las notas del logo suben, laten anillos del color de acento,
 /// barras de ecualizador se mueven y aparece el nombre.
 class IntroSplash extends StatefulWidget {
-  const IntroSplash({super.key, required this.onDone});
+  const IntroSplash({super.key, required this.accent, required this.onDone});
 
+  final Color accent;
   final VoidCallback onDone;
 
   @override
@@ -121,7 +129,7 @@ class _IntroSplashState extends State<IntroSplash>
 
   @override
   Widget build(BuildContext context) {
-    final accent = AppThemeController.instance.accent;
+    final accent = widget.accent;
     return GestureDetector(
       // Tocar la pantalla la saltea.
       behavior: HitTestBehavior.opaque,

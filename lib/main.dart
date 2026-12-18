@@ -159,6 +159,7 @@ class _LocalMusicAppState extends State<LocalMusicApp> {
       // primer uso, que tiene su propia presentación).
       builder: (context, child) => IntroGate(
         enabled: widget.seenOnboarding && AppSettings.instance.introAnimation,
+        accent: _theme.accent,
         child: child ?? const SizedBox.shrink(),
       ),
       home: MainContainer(
