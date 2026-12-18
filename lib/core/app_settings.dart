@@ -67,6 +67,13 @@ class AppSettings {
   Future<void> setDeviceDefaultsApplied(bool value) =>
       _box.put('device_defaults_applied', value);
 
+  /// Animación al abrir la app.
+  bool get introAnimation =>
+      _box.get('intro_animation', defaultValue: true) == true;
+
+  Future<void> setIntroAnimation(bool value) =>
+      _box.put('intro_animation', value);
+
   /// Fondo de la Biblioteca con manchas del color de acento que se mueven.
   bool get animatedBackdrop =>
       _box.get('animated_backdrop', defaultValue: true) == true;

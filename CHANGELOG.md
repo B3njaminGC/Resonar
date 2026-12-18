@@ -10,6 +10,18 @@ versión de la app.
 ## [No publicado]
 
 ### Añadido
+- **Animación de inicio.** `IntroGate`/`IntroSplash`
+  (`lib/core/widgets/intro_splash.dart`) se dibuja encima de la app al abrirla
+  (2,4 s, se saltea tocando; no en el primer uso, ni con las animaciones del
+  sistema desactivadas, ni con el interruptor apagado en Personalización).
+  Las notas del logo suben, laten tres anillos y un resplandor del acento,
+  se mueven barras de ecualizador y aparece el nombre. La línea de tiempo está
+  en `IntroTimeline` (funciones puras).
+- **Pantalla de arranque nativa propia.** `tools/ci/make_icons.py` genera
+  `splash_icon.png` (notas con degradado sobre transparente), el fondo liso
+  `#140C08`, `launch_background.xml` y el tema de Android 12+
+  (`values-v31` y `values-night-v31`): ya no queda el ícono dentro de un cuadro
+  gris.
 - **Seis temas más y selector con miniaturas.** Océano, Bosque, Atardecer,
   Cyberpunk, Sakura y Medianoche (`themePresets`, ahora once). En
   Personalización cada tema es una miniatura (`ThemePreview`,

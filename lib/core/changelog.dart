@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 108,
+      title: 'Animación de inicio',
+      news: [
+        'Al abrir la app hay una animación: el logo sube, laten anillos del '
+            'color de tu tema, se mueven barras de ecualizador y aparece el '
+            'nombre. Se saltea tocando la pantalla y se apaga en '
+            'Personalización → Animación de inicio.',
+        'La pantalla de arranque del sistema ahora es un fondo oscuro liso '
+            'con las notas del logo, sin el cuadro gris con el logo '
+            'deformado.',
+      ],
+    ),
+    ChangelogEntry(
       build: 107,
       title: 'Seis temas nuevos y miniaturas',
       news: [

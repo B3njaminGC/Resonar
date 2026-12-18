@@ -75,6 +75,70 @@ def legacy_icon(size):
     return bg.resize((size, size), Image.LANCZOS)
 
 
+SPLASH_BG = "#140C08"
+
+
+def splash_icon(size):
+    """Notas naranjas (degradado) sobre transparente, para la pantalla de arranque.
+
+    Android 12+ recorta el ícono en un círculo de 2/3 del lienzo: las notas ocupan
+    el 62% central para quedar dentro.
+    """
+    notes = draw_notes(size, 0.62)
+    mask = notes.split()[3]
+    fill = gradient(size).convert("RGBA")
+    fill.putalpha(mask)
+    return fill
+
+
+def make_splash(res):
+    """Pantalla de arranque nativa: fondo oscuro liso y las notas, sin cuadro."""
+    folder = os.path.join(res, "drawable-nodpi")
+    os.makedirs(folder, exist_ok=True)
+    splash_icon(768).save(os.path.join(folder, "splash_icon.png"))
+    launch = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<layer-list xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <item android:drawable="@color/splash_background"/>\n'
+        '    <item android:width="160dp" android:height="160dp" android:gravity="center">\n'
+        '        <bitmap android:src="@drawable/splash_icon" android:gravity="fill"/>\n'
+        "    </item>\n"
+        "</layer-list>\n"
+    )
+    for name in ("drawable", "drawable-v21"):
+        os.makedirs(os.path.join(res, name), exist_ok=True)
+        with open(os.path.join(res, name, "launch_background.xml"), "w", encoding="utf-8") as f:
+            f.write(launch)
+    with open(os.path.join(res, "values", "splash_colors.xml"), "w", encoding="utf-8") as f:
+        f.write(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            "<resources>\n"
+            f'    <color name="splash_background">{SPLASH_BG}</color>\n'
+            "</resources>\n"
+        )
+    # Android 12+: pantalla de arranque del sistema (ícono animado + fondo liso).
+    styles = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<resources>\n"
+        '    <style name="LaunchTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">\n'
+        '        <item name="android:windowBackground">@drawable/launch_background</item>\n'
+        '        <item name="android:windowSplashScreenBackground">@color/splash_background</item>\n'
+        '        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>\n'
+        '        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>\n'
+        '        <item name="android:windowLightStatusBar">false</item>\n'
+        '        <item name="android:forceDarkAllowed">false</item>\n'
+        '        <item name="android:windowFullscreen">false</item>\n'
+        '        <item name="android:windowDrawsSystemBarBackgrounds">true</item>\n'
+        '        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>\n'
+        "    </style>\n"
+        "</resources>\n"
+    )
+    for name in ("values-v31", "values-night-v31"):
+        os.makedirs(os.path.join(res, name), exist_ok=True)
+        with open(os.path.join(res, name, "styles.xml"), "w", encoding="utf-8") as f:
+            f.write(styles)
+
+
 def main():
     res = os.path.join(OUT, "res")
     for density, size in LEGACY.items():
@@ -104,6 +168,7 @@ def main():
             '    <color name="ic_launcher_background">#FF5722</color>\n'
             "</resources>\n"
         )
+    make_splash(res)
     legacy_icon(1024).save(os.path.join(OUT, "icon_1024.png"))
     print("Íconos generados en", OUT)
 

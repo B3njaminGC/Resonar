@@ -20,6 +20,7 @@ class PersonalizationScreen extends StatefulWidget {
 class _PersonalizationScreenState extends State<PersonalizationScreen> {
   final AppSettings _settings = AppSettings.instance;
   late bool _dynamicColors = _settings.dynamicColors;
+  late bool _introAnimation = _settings.introAnimation;
 
   Widget _sectionTitle(String text) => Text(
     text,
@@ -166,6 +167,18 @@ class _PersonalizationScreenState extends State<PersonalizationScreen> {
           onChanged: (value) {
             _settings.setDynamicColors(value);
             setState(() => _dynamicColors = value);
+          },
+        ),
+        SwitchListTile(
+          title: const Text('Animación de inicio'),
+          subtitle: const Text(
+            'Al abrir la app, el logo se anima con los colores de tu tema. '
+            'Tocá la pantalla para saltearla.',
+          ),
+          value: _introAnimation,
+          onChanged: (value) {
+            _settings.setIntroAnimation(value);
+            setState(() => _introAnimation = value);
           },
         ),
         ValueListenableBuilder<bool>(

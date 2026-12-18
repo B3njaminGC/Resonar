@@ -16,6 +16,7 @@ import 'core/audio_service.dart';
 import 'core/audio_outputs.dart';
 import 'core/battery_exemption.dart';
 import 'core/device_profile.dart';
+import 'core/widgets/intro_splash.dart';
 import 'core/widget_bridge.dart';
 import 'core/widgets/mini_player.dart';
 import 'features/local/library_screen.dart';
@@ -154,6 +155,12 @@ class _LocalMusicAppState extends State<LocalMusicApp> {
       themeMode: _theme.themeMode,
       theme: _theme.light(),
       darkTheme: _theme.dark(),
+      // Animación de inicio por encima de la app (solo al abrirla, y no en el
+      // primer uso, que tiene su propia presentación).
+      builder: (context, child) => IntroGate(
+        enabled: widget.seenOnboarding && AppSettings.instance.introAnimation,
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: MainContainer(
         seenOnboarding: widget.seenOnboarding,
         onToggleTheme: _toggleTheme,
