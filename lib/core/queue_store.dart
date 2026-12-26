@@ -346,7 +346,9 @@ class QueueStore {
 
   /// Espera a que lo último que se cambió esté escrito en disco. Hace falta
   /// antes de cerrar la app a la fuerza (el ■ de la notificación).
-  Future<void> flush() => _save();
+  Future<void> flush() => _lastSave;
+
+  Future<void> _lastSave = Future<void>.value();
 
   /// Pone [id] primera: es la cola principal.
   void makeMain(String id) {
@@ -429,11 +431,15 @@ class QueueStore {
     _save();
   }
 
-  Future<void> _save() async {
+  /// Manda a escribir las colas. Las dos escrituras salen juntas y en orden;
+  /// [flush] espera a la última.
+  Future<void> _save() {
     final settings = AppSettings.instance;
-    await settings.setSavedQueues([
-      for (final queue in queues.value) queue.toMap(),
+    return _lastSave = Future.wait<void>([
+      settings.setSavedQueues([
+        for (final queue in queues.value) queue.toMap(),
+      ]),
+      settings.setActiveQueueId(activeId.value),
     ]);
-    await settings.setActiveQueueId(activeId.value);
   }
 }

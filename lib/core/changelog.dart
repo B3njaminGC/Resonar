@@ -29,6 +29,19 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 110,
+      title: 'El ■ más firme y colas que no se pierden',
+      fixes: [
+        'Al apretar ■ la app se cierra aunque la hayan abierto los '
+            'auriculares o la notificación, o aunque falle el guardado: antes '
+            'la notificación podía quedar puesta.',
+        'El ■ responde más rápido: calla al instante, guarda y cierra.',
+        'Si tocabas play o elegías una lista mientras la app todavía estaba '
+            'retomando lo anterior, la cola guardada podía pisarse o quedar '
+            'vacía. Ahora espera a que termine.',
+      ],
+    ),
+    ChangelogEntry(
       build: 108,
       title: 'Animación de inicio',
       news: [

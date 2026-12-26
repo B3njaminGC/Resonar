@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
 import 'app_exit.dart';
@@ -175,9 +176,14 @@ class PlayerHandler extends BaseAudioHandler with SeekHandler {
   /// proceso (ver [AppExit]).
   @override
   Future<void> stop() async {
+    // Tocar el ■ varias veces seguidas no repite el cierre.
+    if (_stopping) return;
     _stopping = true;
     try {
-      await _onStop();
+      // Con tope de tiempo: si guardar se traba, se cierra igual.
+      await _onStop().timeout(const Duration(seconds: 3));
+    } catch (error) {
+      debugPrint('■: no se pudo guardar todo antes de cerrar: $error');
     } finally {
       mediaItem.add(null);
       playbackState.add(
@@ -186,11 +192,12 @@ class PlayerHandler extends BaseAudioHandler with SeekHandler {
           playing: false,
         ),
       );
+      await super.stop();
+      // Y cierra la app pase lo que pase: antes un error al guardar la dejaba
+      // abierta, con la notificación puesta.
+      await AppExit.close();
       _stopping = false;
     }
-    await super.stop();
-    // Y cierra la app: el ■ es "terminé de escuchar", no "pausa".
-    await AppExit.close();
   }
 
   @override

@@ -877,7 +877,14 @@ class AudioService {
   }
 
   /// Retoma la última cola, canción y posición, en pausa (no empieza a sonar).
-  Future<void> restoreLastSession() async {
+  /// Dos pedidos a la vez (abrir la app y tocar play en los auriculares)
+  /// comparten la misma carga.
+  Future<void> restoreLastSession() =>
+      _restoring ??= _restoreLastSession().whenComplete(() => _restoring = null);
+
+  Future<void>? _restoring;
+
+  Future<void> _restoreLastSession() async {
     if (_queue.isNotEmpty) return;
     try {
       final settings = AppSettings.instance;
@@ -964,6 +971,9 @@ class AudioService {
     String? sourceKey,
   }) async {
     RangeError.checkValidIndex(initialIndex, files, 'initialIndex');
+    // Si se está retomando la sesión anterior, primero que termine: si no, la
+    // app cree que no había nada cargado y pisa esa cola.
+    await _restoring;
     await _enterSource(files, label: label, sourceKey: sourceKey);
     await _loadPlaylist(files, initialIndex);
   }
@@ -1186,6 +1196,9 @@ class AudioService {
     if (source == null || index < 0 || index >= _queue.length) return;
     if (_queue.length == 1) {
       await clearQueue();
+      // La persona la vació: eso sí hay que anotarlo en la cola guardada.
+      _markQueueEdited();
+      _parkActive();
       return;
     }
     // La lista visible se actualiza antes del primer `await` para que
@@ -1202,14 +1215,26 @@ class AudioService {
     }
   }
 
-  /// El botón ■ de la notificación: corta y deja anotado todo (la cola con su
+  /// El botón ■ de la notificación: calla y deja anotado todo (la cola con su
   /// canción, segundo, aleatorio y bucle) para que, al volver a abrir la app o
   /// al conectar los auriculares, se pueda seguir donde quedó. La app se cierra
   /// justo después, así que todo se escribe en disco antes de volver.
+  ///
+  /// No vacía el reproductor ni las pantallas: el proceso termina enseguida y
+  /// hacerlo solo demoraba la desaparición de la notificación.
   Future<void> stopAndKeep() async {
-    if (_queue.isNotEmpty) _parkActive();
-    await clearQueue(forgetSession: false);
+    // Primero el silencio; guardar viene después.
+    unawaited(_player.pause());
+    if (_queue.isNotEmpty) {
+      _parkActive();
+      await AppSettings.instance.saveSession(
+        queue: [for (final file in _queue) file.path],
+        index: _currentIndex,
+        positionMs: _player.position.inMilliseconds,
+      );
+    }
     await QueueStore.instance.flush();
+    await AppSettings.instance.flush();
   }
 
   /// Vacía la cola.
@@ -1310,12 +1335,15 @@ class AudioService {
   /// mezcla y bucle) y la otra se retoma donde estaba. Si estaba sonando, la
   /// otra también suena; si estaba en pausa, queda cargada en pausa.
   Future<void> switchToQueue(String id) async {
+    await _restoring;
     final store = QueueStore.instance;
     if (id == store.activeId.value) return;
     final target = store.byId(id);
     if (target == null) return;
     final wasPlaying = _player.playing;
-    _parkActive();
+    // Sin nada cargado no hay qué guardar: anotarlo pisaría la cola con una
+    // vacía y se perderían sus canciones.
+    if (_queue.isNotEmpty) _parkActive();
     store.setActive(id);
     AudioLog.add('cola: pasa a "${target.name}"');
     await _loadSaved(target, autoplay: wasPlaying);

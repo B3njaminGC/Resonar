@@ -75,6 +75,7 @@ permisos ni red:
 | `header_visibility_test.dart` | cuándo la barra del título se esconde o vuelve al desplazar |
 | `update_installer_test.dart` | cómo se traducen las respuestas del instalador propio a mensajes |
 | `intro_splash_test.dart` | línea de tiempo de la animación de inicio (límites 0 a 1, comienzo y final) y que aparece una sola vez por arranque |
+| `app_exit_test.dart` | el cierre del ■ termina el proceso haya o no lado nativo, y si este no contesta |
 | `lru_and_perf_test.dart` | memoria de las últimas carátulas (`LruCache`), tamaño de decodificación de carátulas y el avance a 30 cuadros del fondo animado |
 | `theme_presets_test.dart` | los temas completos: ids únicos, contraste legible del texto, del acento y de la barra, los colores del fondo animado y que las miniaturas del selector se dibujen sin desbordar |
 | `animated_backdrop_test.dart` | recorrido de las manchas del fondo animado (cierra el ciclo sin saltos y se queda dentro de la pantalla) y sus colores |

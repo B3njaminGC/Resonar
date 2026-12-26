@@ -248,6 +248,9 @@ class AppSettings {
   int get lastIndex => (_box.get('last_index') as num?)?.toInt() ?? 0;
   int get lastPositionMs => (_box.get('last_position_ms') as num?)?.toInt() ?? 0;
 
+  /// Asegura en disco lo que se haya escrito (antes de cerrar a la fuerza).
+  Future<void> flush() => _box.flush();
+
   Future<void> saveSession({List<String>? queue, int? index, int? positionMs}) =>
       _box.putAll(<String, Object>{
         'last_queue': ?queue,

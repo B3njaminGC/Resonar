@@ -142,6 +142,15 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **El ■ podía dejar la notificación o demorar, y alguna cola guardada se
+  vaciaba.** El cierre dependía del canal nativo de `MainActivity`, que no
+  existe si la app arrancó sin pantalla, y un error al guardar salteaba el
+  cierre. Ahora `PlayerHandler.stop` limita el guardado a 3 s y cierra en un
+  `finally`, y `AppExit.close` termina el proceso desde Dart (`exit`).
+  `stopAndKeep` pausa primero y ya no vacía el reproductor antes de salir.
+  Las colas: `switchToQueue` no anota una cola viva vacía sobre la guardada,
+  `setPlaylistAndPlay` y `switchToQueue` esperan a que termine
+  `restoreLastSession`, y dos pedidos simultáneos comparten la misma carga.
 - **Menos memoria y CPU en teléfonos modestos.** `TrackArtwork` decodifica la
   carátula al tamaño en que se dibuja (`artworkDecodeSize`, con `cacheWidth` y
   `cacheHeight`; antes la imagen entera, ~9 MB por una tapa de 1500 px en un
