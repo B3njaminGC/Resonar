@@ -142,6 +142,10 @@ versión de la app.
   `AudioService.setPlaylistAndPlay` / `_enterSource`.
 
 ### Corregido
+- **Una canción agregada y movida en la cola podía no sonar.** Sin reproducir
+  el caso: tras `reorderQueue` e `_insert`, `_rewriteUpcoming` vuelve a mandar
+  al reproductor todo lo que sigue a la canción actual, y el registro de audio
+  anota cada cambio de cola y de pista.
 - **El ■ podía dejar la notificación o demorar, y alguna cola guardada se
   vaciaba.** El cierre dependía del canal nativo de `MainActivity`, que no
   existe si la app arrancó sin pantalla, y un error al guardar salteaba el

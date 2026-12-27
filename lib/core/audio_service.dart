@@ -16,6 +16,7 @@ import 'loudness.dart';
 import 'artwork_cache.dart';
 import 'equalizer.dart';
 import 'player_handler.dart';
+import 'queue_edit.dart';
 import 'queue_store.dart';
 import 'shuffle_order.dart';
 
@@ -765,6 +766,10 @@ class AudioService {
   void _onIndexChanged(int? index) {
     if (index == null || index < 0 || index >= _queue.length) return;
     _currentIndex = index;
+    AudioLog.add(
+      'suena el ${index + 1} de ${_queue.length}: '
+      '${_queue[index].uri.pathSegments.last}',
+    );
     _publishCurrent();
     unawaited(_levelCurrentTrack());
     if (shouldReshuffleOnLast(
@@ -1171,8 +1176,12 @@ class AudioService {
     _markQueueEdited();
     queueNotifier.value = List<File>.unmodifiable(_queue);
     _persistQueue();
+    AudioLog.add(
+      'cola: agrega en el ${index + 1} (suena el ${_currentIndex + 1})',
+    );
     try {
-      await source.insert(index, _sourceFor(file));
+      final inserted = source.insert(index, _sourceFor(file));
+      await Future.wait<void>([inserted, _rewriteUpcoming()]);
     } catch (error) {
       if (queueId == _queueId) {
         _queue.removeAt(index);
@@ -1282,11 +1291,41 @@ class AudioService {
     }
     final file = _queue.removeAt(oldIndex);
     _queue.insert(newIndex, file);
+    // Ya, sin esperar el aviso del reproductor: lo de abajo lo necesita.
+    _currentIndex = indexAfterMove(_currentIndex, oldIndex, newIndex);
     _playNextAnchor = -1;
     _markQueueEdited();
     queueNotifier.value = List<File>.unmodifiable(_queue);
     _persistQueue();
-    await source.move(oldIndex, newIndex);
+    AudioLog.add(
+      'cola: mueve del ${oldIndex + 1} al ${newIndex + 1} '
+      '(suena el ${_currentIndex + 1})',
+    );
+    try {
+      final moved = source.move(oldIndex, newIndex);
+      // Los dos se piden seguidos, sin esperar, para que llegue en orden.
+      await Future.wait<void>([moved, _rewriteUpcoming()]);
+    } catch (error) {
+      debugPrint('No se pudo mover en la cola: $error');
+    }
+  }
+
+  /// Vuelve a mandarle al reproductor todo lo que viene después de la canción
+  /// que suena, tal como se ve en la cola. Hubo un caso en que una canción
+  /// agregada y movida no sonó: el reproductor siguió con el orden anterior.
+  /// La canción actual no se toca, así que el audio no se corta.
+  Future<void> _rewriteUpcoming() {
+    final source = _source;
+    final from = _currentIndex + 1;
+    if (source == null || from <= 0 || from > _queue.length) {
+      return Future<void>.value();
+    }
+    // Sin `await` entre uno y otro: nadie puede editar la cola en el medio.
+    return Future.wait<void>([
+      if (from < source.length) source.removeRange(from, source.length),
+      if (from < _queue.length)
+        source.addAll([for (final file in _queue.skip(from)) _sourceFor(file)]),
+    ]);
   }
 
   Future<void> seekToQueueIndex(int index) async {

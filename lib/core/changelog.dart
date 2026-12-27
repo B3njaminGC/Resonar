@@ -29,6 +29,15 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 111,
+      title: 'Canciones agregadas o movidas en la cola',
+      fixes: [
+        'Una canción agregada a la cola y movida podía no sonar. Ahora, '
+            'después de agregar o mover, se le vuelve a pasar al reproductor '
+            'todo lo que viene, sin cortar lo que suena.',
+      ],
+    ),
+    ChangelogEntry(
       build: 110,
       title: 'El ■ más firme y colas que no se pierden',
       fixes: [
