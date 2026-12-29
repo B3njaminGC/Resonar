@@ -12,6 +12,7 @@ Reproduce los archivos que ya tenés en el teléfono.
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-green.svg)](LICENSE)
 
 [**⬇ Descargar la última versión**](https://github.com/B3njaminGC/Resonar/releases/latest)
+· [Página web](https://b3njamingc.github.io/Resonar/)
 
 </div>
 
@@ -67,7 +68,10 @@ le indiques y arma la biblioteca con las etiquetas de cada archivo.
 - Listas automáticas: Más escuchadas, Agregadas recientemente y Redescubrí.
 
 **Personalización**
-- Temas claro, oscuro, AMOLED o el del sistema, con ocho colores de acento.
+- Once temas completos (Vintage, Terminal, Neón, Vinilo 70s, Sakura y más),
+  que cambian colores, letra, formas y fondo.
+- Un tema Clásico claro, oscuro, AMOLED o el del sistema, con ocho colores de
+  acento.
 - "Sonando" puede tomar el color de la carátula.
 - Dos widgets de pantalla de inicio (controles y atajos), con fondo y opacidad
   configurables.

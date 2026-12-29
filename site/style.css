@@ -1,0 +1,83 @@
+/* Los valores de partida son los del tema Clásico oscuro; app.js los cambia. */
+:root {
+  --fondo: #140c08;
+  --superficie: #221610;
+  --texto: #fbeee8;
+  --acento: #ff7043;
+  --sobre-acento: #1c0a03;
+  --radio: 16px;
+  --letra: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --m1: #ff7043;
+  --m2: #e64a19;
+  --m3: #ffab40;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--letra);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  transition: background-color .35s, color .35s;
+}
+.fondo { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+.fondo i {
+  position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--m1), transparent);
+  opacity: .18; top: -25vmax; left: -20vmax; animation: flotar 24s ease-in-out infinite alternate;
+}
+.fondo i:nth-child(2) { background: radial-gradient(closest-side, var(--m2), transparent); top: 30%; left: auto; right: -35vmax; animation-duration: 31s; }
+.fondo i:nth-child(3) { background: radial-gradient(closest-side, var(--m3), transparent); top: auto; bottom: -40vmax; left: 10%; animation-duration: 37s; }
+@keyframes flotar { to { transform: translate(8vmax, 10vmax) scale(1.15); } }
+a { color: var(--acento); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--superficie); padding: 8px 12px; z-index: 2; }
+.barra, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 16px; }
+.marca { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--texto); text-decoration: none; }
+nav { display: flex; gap: 16px; font-size: .95rem; }
+nav a { color: var(--texto); text-decoration: none; padding: 6px 0; }
+h1 { font-size: clamp(2.4rem, 8vw, 4.2rem); line-height: 1.05; margin: 16px 0; letter-spacing: -.02em; }
+h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.2; margin: 0 0 20px; }
+h3 { font-size: 1.3rem; margin: 0 0 8px; }
+section { padding: 56px 0 0; }
+.hero { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; }
+.logo { border-radius: 22px; }
+.bajada { font-size: 1.2rem; max-width: 32ch; }
+.boton {
+  display: inline-block; background: var(--acento); color: var(--sobre-acento);
+  font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: var(--radio);
+}
+.nota { opacity: .75; font-size: .9rem; }
+.telefono { margin: 0; justify-self: center; max-width: 270px; width: 100%; }
+.telefono img {
+  display: block; width: 100%; height: auto; border-radius: 28px;
+  border: 6px solid var(--superficie); box-shadow: 0 24px 60px rgba(0,0,0,.45);
+}
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; margin-bottom: 48px; }
+.fila:nth-of-type(even) .telefono { order: 2; }
+.lista { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.lista li { background: var(--superficie); border-radius: var(--radio); padding: 14px 16px; }
+.temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.temas button {
+  font: inherit; font-size: .85rem; cursor: pointer; padding: 6px; text-align: center;
+  background: var(--superficie); color: var(--texto);
+  border: 2px solid transparent; border-radius: var(--radio);
+}
+.temas button[aria-pressed="true"] { border-color: var(--acento); }
+.muestra { display: flex; height: 52px; margin-bottom: 6px; border-radius: calc(var(--radio) / 2); overflow: hidden; }
+.muestra span { flex: 1; }
+footer { padding-top: 48px; padding-bottom: 32px; text-align: center; }
+@media (max-width: 700px) {
+  nav a:not(:last-child) { display: none; }
+  .hero, .fila { grid-template-columns: 1fr; gap: 24px; }
+  .fila:nth-of-type(even) .telefono { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body { transition: none; }
+  .fondo i { animation: none; }
+}

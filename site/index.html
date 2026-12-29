@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resonar: reproductor de música sin conexión para Android</title>
+<meta name="description" content="Reproductor de música para Android que funciona sin internet, con los archivos que ya tenés en el teléfono. Gratis, sin publicidad y de código abierto.">
+<meta property="og:title" content="Resonar">
+<meta property="og:description" content="Tu música, sin internet. Reproductor para Android, gratis y de código abierto.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://b3njamingc.github.io/Resonar/">
+<meta property="og:image" content="https://b3njamingc.github.io/Resonar/logo.png">
+<meta name="theme-color" content="#140C08">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div class="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header class="barra">
+  <a class="marca" href="./"><img src="favicon.png" alt="" width="28" height="28"> Resonar</a>
+  <nav aria-label="Secciones">
+    <a href="#funciones">Funciones</a>
+    <a href="#temas">Temas</a>
+    <a href="#instalar">Instalar</a>
+    <a href="https://github.com/B3njaminGC/Resonar">Código</a>
+  </nav>
+</header>
+
+<main id="contenido">
+  <section class="hero">
+    <div>
+      <img class="logo" src="logo.png" alt="Ícono de Resonar" width="96" height="96">
+      <h1>Tu música, sin internet.</h1>
+      <p class="bajada">Un reproductor para Android que suena con los archivos que ya tenés en el teléfono. Gratis, sin publicidad y sin cuentas.</p>
+      <p><a class="boton" id="descargar" href="https://github.com/B3njaminGC/Resonar/releases/latest">Descargar para Android</a></p>
+      <p class="nota" id="version">Archivo APK, solo teléfonos arm64. No está en Google Play.</p>
+    </div>
+    <figure class="telefono">
+      <img src="img/sonando.webp" alt="Pantalla Sonando: carátula grande, barra de progreso y controles de reproducción" width="540" height="1200">
+    </figure>
+  </section>
+
+  <section id="funciones">
+    <h2>Qué hace</h2>
+
+    <div class="fila">
+      <figure class="telefono"><img src="img/cola.webp" alt="Cola de reproducción de una lista, con la canción actual resaltada y el tiempo que falta" width="540" height="1200" loading="lazy"></figure>
+      <div>
+        <h3>Cada lista tiene su propia cola</h3>
+        <p>Pasás de una a otra y cada una sigue donde la dejaste, con su canción, su segundo, su mezcla y su bucle. La podés editar, y ves cuánto falta para que termine.</p>
+      </div>
+    </div>
+
+    <div class="fila">
+      <figure class="telefono"><img src="img/listas.webp" alt="Pestaña Listas con las listas automáticas y las creadas a mano" width="540" height="1200" loading="lazy"></figure>
+      <div>
+        <h3>Listas a mano y automáticas</h3>
+        <p>Armá las tuyas, o usá Más escuchadas, Agregadas recientemente y Redescubrí. Se importan y exportan en <code>.m3u</code>.</p>
+      </div>
+    </div>
+
+    <div class="fila">
+      <figure class="telefono"><img src="img/albumes.webp" alt="Biblioteca ordenada por álbumes, con el minirreproductor abajo" width="540" height="1200" loading="lazy"></figure>
+      <div>
+        <h3>Tu biblioteca, ordenada sola</h3>
+        <p>Por canciones, artistas, álbumes o géneros. Elegís qué carpetas se leen y las canciones nuevas aparecen sin recargar nada.</p>
+      </div>
+    </div>
+
+    <ul class="lista">
+      <li><strong>Notificación y pantalla de bloqueo</strong> con carátula, progreso y favorita.</li>
+      <li><strong>Ecualizador</strong> con curvas listas y refuerzo de volumen.</li>
+      <li><strong>Letras</strong> del archivo o de un <code>.lrc</code>, resaltadas si están sincronizadas.</li>
+      <li><strong>Velocidad</strong> de 0,5× a 2× y temporizador de apagado.</li>
+      <li><strong>Dos widgets</strong> para la pantalla de inicio.</li>
+      <li><strong>Avisa si hay versión nueva</strong> y la instala desde la app.</li>
+    </ul>
+  </section>
+
+  <section id="temas">
+    <h2>Once temas, y el Clásico</h2>
+    <p>Cada tema cambia colores, letra, formas y fondo. Tocá uno y esta página se pinta igual que la app.</p>
+    <div class="temas" id="selector" role="group" aria-label="Probar un tema"></div>
+    <p class="nota" id="tema-texto" aria-live="polite">Clásico: claro, oscuro o AMOLED, con el acento que elijas.</p>
+  </section>
+
+  <section id="instalar">
+    <h2>Instalar</h2>
+    <ol>
+      <li>Desde el celular, tocá <a href="https://github.com/B3njaminGC/Resonar/releases/latest">la última versión</a> y bajá el archivo <code>.apk</code>.</li>
+      <li>Abrilo. Si Android lo pide, permití instalar desde ese navegador.</li>
+      <li>En la app, dale permiso para leer tu música y para mostrar notificaciones.</li>
+    </ol>
+    <p>Las versiones nuevas se instalan encima: no perdés listas ni ajustes.</p>
+  </section>
+
+  <section id="limites">
+    <h2>Lo que no hace</h2>
+    <ul>
+      <li>No es streaming: no tiene catálogo de canciones.</li>
+      <li>No descarga música.</li>
+      <li>No sincroniza entre teléfonos.</li>
+      <li>No hay versión para iPhone, computadora ni para Android de 32 bits.</li>
+    </ul>
+  </section>
+
+  <section id="datos">
+    <h2>Tus datos</h2>
+    <p>Todo queda en el teléfono. Internet se usa solo para dos cosas opcionales, que se apagan en Ajustes: buscar letras (envía título y artista a <a href="https://lrclib.net">lrclib.net</a>) y avisar de versiones nuevas (consulta GitHub). No hay analíticas ni publicidad.</p>
+    <p>Esta página pide a GitHub el número de la última versión y no usa cookies.</p>
+  </section>
+
+  <section id="como">
+    <h2>Cómo se hace</h2>
+    <p>Resonar se desarrolla con <strong>Claude (Anthropic) como asistente de programación</strong>. El código es abierto, con licencia MIT, y el historial muestra cómo se fue construyendo.</p>
+    <p>¿Encontraste un fallo o tenés una idea? <a href="https://github.com/B3njaminGC/Resonar/issues/new/choose">Contalo acá</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="https://github.com/B3njaminGC/Resonar">Código en GitHub</a> · <a href="https://github.com/B3njaminGC/Resonar/blob/main/LICENSE">Licencia MIT</a></p>
+  <p class="nota">Las capturas usan música, artistas y carátulas inventados.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

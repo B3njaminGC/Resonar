@@ -6,13 +6,16 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    # Cambiar solo las herramientas de capturas no cambia la app: no hace falta
-    # publicar otra versión.
+    # Cambiar solo las capturas o la página web no cambia la app: no hace
+    # falta publicar otra versión.
     paths-ignore:
       - 'tools/ci/shots.py'
       - 'tools/ci/demo_music.sh'
       - 'tools/ci/screenshots.sh'
       - '.github/workflows/screenshots.yml'
+      - 'site/**'
+      - 'test/site_test.dart'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:

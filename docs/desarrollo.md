@@ -203,3 +203,14 @@ cambiar `owner` y `repo` en `update_checker.dart`.
 `lib/core/donation_config.dart` guarda el alias o link de Mercado Pago que
 muestra la pantalla de apoyo. No pongas credenciales ahí: el repositorio es
 público, y un alias solo sirve para recibir.
+
+## Página web
+
+`site/` es una página estática (sin compilación) que `pages.yml` publica en
+<https://b3njamingc.github.io/Resonar/> cuando cambia. La primera vez hay que
+elegir *Settings → Pages → Source: GitHub Actions*.
+
+Para verla en la computadora: `python3 -m http.server -d site`. Las capturas de
+`site/img/` usan la música inventada de `tools/ci/demo_music.sh`. Los colores de
+los temas en `site/app.js` se copian de `lib/theme/theme_presets.dart`, y
+`test/site_test.dart` avisa si dejan de coincidir.
