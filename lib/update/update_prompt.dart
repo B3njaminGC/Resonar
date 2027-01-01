@@ -1,9 +1,11 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_settings.dart';
+import '../core/widgets/vinyl.dart';
 import '../theme/accent.dart';
 import 'update_checker.dart';
 import 'update_installer.dart';
@@ -112,6 +114,7 @@ class _DownloadDialogState extends State<_DownloadDialog> {
   DownloadProgress? _progress;
   String? _error;
   bool _cancelled = false;
+  bool _done = false;
 
   @override
   void initState() {
@@ -123,6 +126,7 @@ class _DownloadDialogState extends State<_DownloadDialog> {
     setState(() {
       _error = null;
       _progress = null;
+      _done = false;
     });
     try {
       final path = await UpdateInstaller.download(
@@ -132,6 +136,10 @@ class _DownloadDialogState extends State<_DownloadDialog> {
         },
         isCancelled: () => _cancelled,
       );
+      if (!mounted || _cancelled) return;
+      // Un momento para que se vea el tilde antes de abrir el instalador.
+      setState(() => _done = true);
+      await Future<void>.delayed(const Duration(milliseconds: 900));
       if (!mounted || _cancelled) return;
       final problem = await UpdateInstaller.install(path);
       if (!mounted || _cancelled) return;
@@ -160,47 +168,94 @@ class _DownloadDialogState extends State<_DownloadDialog> {
   }
 
   @override
+  void dispose() {
+    // También si se sale con el botón "atrás".
+    _cancelled = true;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final error = _error;
     final progress = _progress;
-    return AlertDialog(
-      title: Text(error == null ? 'Descargando…' : 'No se pudo instalar'),
-      content: error != null
-          ? Text(error)
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LinearProgressIndicator(
-                  value: progress?.fraction,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  progress == null
-                      ? 'Conectando con GitHub…'
-                      : progress.fraction != null
-                      ? '${(progress.fraction! * 100).floor()} %  ·  $progress'
-                      : '$progress descargados',
-                ),
-              ],
+    final accent = vinylAccent(context.accent);
+    final fraction = _done ? 1.0 : progress?.fraction;
+    final status = error != null
+        ? 'No se pudo instalar'
+        : _done
+        ? '¡Listo! Abriendo el instalador…'
+        : progress == null
+        ? 'Conectando con GitHub…'
+        : 'Descargando Resonar…';
+    const soft = TextStyle(color: Colors.white70, fontSize: 16);
+    return Dialog.fullscreen(
+      backgroundColor: vinylBackground,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  VinylProgress(
+                    value: fraction ?? 0,
+                    done: _done,
+                    accent: accent,
+                    size: math.min(box.maxWidth - 48, box.maxHeight * 0.5),
+                  ),
+                  const SizedBox(height: 16),
+                  if (error == null && fraction != null)
+                    Text(
+                      '${(fraction * 100).floor()} %',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 48,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  const SizedBox(height: 4),
+                  Text(status, style: soft, textAlign: TextAlign.center),
+                  const SizedBox(height: 6),
+                  if (error != null)
+                    Text(
+                      error,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white60),
+                    )
+                  else if (progress != null)
+                    Text(
+                      '$progress',
+                      style: const TextStyle(color: Colors.white54),
+                    ),
+                  const SizedBox(height: 24),
+                  if (error != null) ...[
+                    FilledButton(
+                      onPressed: _start,
+                      child: const Text('Reintentar'),
+                    ),
+                    TextButton(
+                      onPressed: _openInBrowser,
+                      style: TextButton.styleFrom(foregroundColor: accent),
+                      child: const Text('Abrir en el navegador'),
+                    ),
+                  ],
+                  if (!_done)
+                    TextButton(
+                      onPressed: () {
+                        _cancelled = true;
+                        Navigator.of(context).pop();
+                      },
+                      style: TextButton.styleFrom(foregroundColor: accent),
+                      child: Text(error == null ? 'Cancelar' : 'Cerrar'),
+                    ),
+                ],
+              ),
             ),
-      actions: [
-        if (error != null) ...[
-          TextButton(
-            onPressed: _openInBrowser,
-            child: const Text('Abrir en el navegador'),
           ),
-          TextButton(onPressed: _start, child: const Text('Reintentar')),
-        ],
-        TextButton(
-          onPressed: () {
-            _cancelled = true;
-            Navigator.of(context).pop();
-          },
-          child: Text(error == null ? 'Cancelar' : 'Cerrar'),
         ),
-      ],
+      ),
     );
   }
 }

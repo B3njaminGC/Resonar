@@ -9,6 +9,13 @@ versión de la app.
 
 ## [No publicado]
 
+### Cambiado
+- **Animación de inicio con vinilo** (build-113): reemplaza a la de notas,
+  anillos y barras. Dura 3 s y se sigue salteando al tocar.
+- **Descarga de actualizaciones** a pantalla completa: `VinylProgress`
+  (`lib/core/widgets/vinyl.dart`) mueve la púa según el avance y muestra un
+  tilde antes de abrir el instalador.
+
 ### Añadido
 - **Animación de inicio.** `IntroGate`/`IntroSplash`
   (`lib/core/widgets/intro_splash.dart`) se dibuja encima de la app al abrirla

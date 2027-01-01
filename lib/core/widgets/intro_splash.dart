@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'vinyl.dart';
 
 /// Los momentos de la animación de inicio, todo en función del avance `t`
 /// (0 a 1). Funciones puras para poder probarlas sin dibujar nada.
@@ -9,44 +10,43 @@ class IntroTimeline {
   IntroTimeline._();
 
   /// Duración total.
-  static const Duration duration = Duration(milliseconds: 2400);
+  static const Duration duration = Duration(milliseconds: 3000);
 
   static double _span(double t, double from, double to) =>
       ((t - from) / (to - from)).clamp(0.0, 1.0);
 
-  /// El logo sube desde el centro (donde lo deja la pantalla de arranque del
-  /// sistema) hasta su lugar: 0 = centro, 1 = arriba.
-  static double logoLift(double t) =>
-      Curves.easeInOutCubic.transform(_span(t, 0.04, 0.34));
+  /// El disco sube desde abajo, pasándose un poco antes de acomodarse:
+  /// 0 = fuera de la pantalla, 1 = en su lugar.
+  static double discRise(double t) =>
+      Curves.easeOutBack.transform(_span(t, 0.0, 0.27));
 
-  /// Anillo [index] (0 a 2) que se expande desde el logo: avance 0 a 1.
+  /// Las notas que deja la pantalla de arranque del sistema se van mientras
+  /// llega el disco.
+  static double splashNotes(double t) => 1 - _span(t, 0.0, 0.12);
+
+  /// El brazo baja hasta apoyar la púa (0 a 1).
+  static double arm(double t) =>
+      Curves.easeInOutCubic.transform(_span(t, 0.27, 0.47));
+
+  static double armOpacity(double t) => _span(t, 0.17, 0.27);
+
+  /// Giro del disco, en radianes.
+  static double spin(double t) => t * 9;
+
+  /// Onda [index] (0 a 2) que sale del disco: avance 0 a 1.
   static double ring(double t, int index) =>
-      Curves.easeOut.transform(_span(t, 0.16 + index * 0.12, 0.62 + index * 0.12));
-
-  /// Cuánto se mueven las barras en este momento (aparecen y se apagan).
-  static double barsEnvelope(double t) {
-    final rise = _span(t, 0.26, 0.40);
-    final fall = 1 - _span(t, 0.78, 0.90);
-    return math.min(rise, fall);
-  }
-
-  /// Altura de la barra [index] (0 a 1).
-  static double bar(double t, int index) {
-    final wave = math.sin(2 * math.pi * (t * 2.4 + index * 0.17)).abs();
-    return barsEnvelope(t) * (0.3 + 0.7 * wave);
-  }
+      _span(t, 0.47 + index * 0.08, 0.80 + index * 0.08);
 
   /// Opacidad del nombre y de la frase.
   static double text(double t) =>
-      Curves.easeOut.transform(_span(t, 0.36, 0.56));
+      Curves.easeOut.transform(_span(t, 0.50, 0.72));
 
   /// Brillo del color de acento de fondo.
   static double glow(double t) =>
-      Curves.easeOut.transform(_span(t, 0.10, 0.60)) *
-      (1 - _span(t, 0.86, 1.0));
+      Curves.easeOut.transform(_span(t, 0.20, 0.60));
 
   /// Opacidad de toda la animación: se va al final para mostrar la app.
-  static double overlay(double t) => 1 - Curves.easeIn.transform(_span(t, 0.86, 1.0));
+  static double overlay(double t) => 1 - Curves.easeIn.transform(_span(t, 0.90, 1.0));
 }
 
 /// Pone la animación de inicio encima de la app, una sola vez por arranque.
@@ -94,8 +94,8 @@ class _IntroGateState extends State<IntroGate> {
   }
 }
 
-/// La animación: las notas del logo suben, laten anillos del color de acento,
-/// barras de ecualizador se mueven y aparece el nombre.
+/// La animación: un vinilo sube girando, baja la púa, salen ondas del color de
+/// acento y aparece el nombre.
 class IntroSplash extends StatefulWidget {
   const IntroSplash({super.key, required this.accent, required this.onDone});
 
@@ -108,8 +108,6 @@ class IntroSplash extends StatefulWidget {
 
 class _IntroSplashState extends State<IntroSplash>
     with SingleTickerProviderStateMixin {
-  static const Color _background = Color(0xFF140C08);
-
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: IntroTimeline.duration,
@@ -136,8 +134,8 @@ class _IntroSplashState extends State<IntroSplash>
       onTap: widget.onDone,
       child: LayoutBuilder(
         builder: (context, box) {
-          final side = math.min(box.maxWidth, box.maxHeight) * 0.38;
-          final centerY = box.maxHeight * 0.40;
+          final radius = math.min(box.maxWidth, box.maxHeight) * 0.32;
+          final centerY = box.maxHeight * 0.42;
           return AnimatedBuilder(
             animation: _controller,
             builder: (context, _) {
@@ -149,12 +147,12 @@ class _IntroSplashState extends State<IntroSplash>
                   fit: StackFit.expand,
                   children: [
                     CustomPaint(
-                      painter: _IntroPainter(t: t, accent: accent, side: side),
+                      painter: _IntroPainter(t: t, accent: accent, radius: radius),
                     ),
                     Positioned(
                       left: 0,
                       right: 0,
-                      top: centerY + side * 0.5 + 56 + (1 - text) * 14,
+                      top: centerY + radius * 1.55 + (1 - text) * 14,
                       child: Opacity(
                         opacity: text,
                         child: Column(
@@ -196,98 +194,87 @@ class _IntroSplashState extends State<IntroSplash>
 }
 
 class _IntroPainter extends CustomPainter {
-  _IntroPainter({required this.t, required this.accent, required this.side});
+  _IntroPainter({required this.t, required this.accent, required this.radius});
 
   final double t;
   final Color accent;
-  final double side;
-
-  static const Color _orangeTop = Color(0xFFFF7043);
-  static const Color _orangeBottom = Color(0xFFE64A19);
+  final double radius;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = _IntroSplashState._background,
-    );
-    final lift = IntroTimeline.logoLift(t);
-    final centerY = _lerp(size.height * 0.5, size.height * 0.40, lift);
-    final center = Offset(size.width / 2, centerY);
+    canvas.drawRect(Offset.zero & size, Paint()..color = vinylBackground);
+    final color = vinylAccent(accent);
+    final center = Offset(size.width / 2, size.height * 0.42);
 
     // Resplandor del color de acento.
     final glow = IntroTimeline.glow(t);
     if (glow > 0) {
-      final radius = size.longestSide * 0.7;
+      final reach = size.longestSide * 0.5;
       canvas.drawCircle(
         center,
-        radius,
+        reach,
         Paint()
           ..shader = RadialGradient(
             colors: [
-              accent.withValues(alpha: 0.38 * glow),
-              accent.withValues(alpha: 0),
+              color.withValues(alpha: 0.30 * glow),
+              color.withValues(alpha: 0),
             ],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
+          ).createShader(Rect.fromCircle(center: center, radius: reach)),
       );
     }
 
-    // Anillos que se expanden.
+    // Ondas que salen del disco.
     for (var i = 0; i < 3; i++) {
       final p = IntroTimeline.ring(t, i);
       if (p <= 0 || p >= 1) continue;
       canvas.drawCircle(
         center,
-        side * (0.35 + 1.15 * p),
+        radius * (1 + 0.9 * p),
         Paint()
-          ..color = accent.withValues(alpha: 0.55 * (1 - p))
+          ..color = color.withValues(alpha: 0.6 * (1 - p))
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5 * (1 - p) + 0.5,
+          ..strokeWidth = 3 * (1 - p) + 0.5,
       );
     }
 
-    // Barras de ecualizador, debajo del logo.
-    final envelope = IntroTimeline.barsEnvelope(t);
-    if (envelope > 0) {
-      const count = 9;
-      const barWidth = 6.0;
-      const gap = 7.0;
-      const maxHeight = 34.0;
-      final total = count * barWidth + (count - 1) * gap;
-      final baseline = centerY + side * 0.5 + 40;
-      for (var i = 0; i < count; i++) {
-        final height = math.max(3.0, maxHeight * IntroTimeline.bar(t, i));
-        final left = center.dx - total / 2 + i * (barWidth + gap);
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(left, baseline - height, barWidth, height),
-            const Radius.circular(3),
-          ),
-          Paint()..color = accent.withValues(alpha: 0.9),
-        );
-      }
+    // Las notas de la pantalla de arranque, que se desvanecen.
+    final notes = IntroTimeline.splashNotes(t);
+    if (notes > 0) {
+      paintIntroNotes(
+        canvas,
+        Rect.fromCircle(
+          center: size.center(Offset.zero),
+          radius: size.shortestSide * 0.19,
+        ),
+        Paint()..color = const Color(0xFFFF7043).withValues(alpha: notes),
+      );
     }
 
-    // El logo: las notas.
-    paintIntroNotes(
+    final start = size.height + radius * 1.2;
+    final disc = Offset(
+      center.dx,
+      start + (center.dy - start) * IntroTimeline.discRise(t),
+    );
+    paintVinylDisc(
       canvas,
-      Rect.fromCenter(center: center, width: side, height: side),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [_orangeTop, _orangeBottom],
-        ).createShader(
-          Rect.fromCenter(center: center, width: side, height: side),
-        ),
+      disc,
+      radius,
+      angle: IntroTimeline.spin(t),
+      accent: color,
+    );
+    paintIntroArm(
+      canvas,
+      center,
+      radius,
+      lowered: IntroTimeline.arm(t),
+      opacity: IntroTimeline.armOpacity(t),
+      accent: color,
     );
   }
 
-  static double _lerp(double a, double b, double t) => a + (b - a) * t;
-
   @override
   bool shouldRepaint(_IntroPainter old) =>
-      old.t != t || old.accent != accent || old.side != side;
+      old.t != t || old.accent != accent || old.radius != radius;
 }
 
 /// Dibuja ♫ dentro de [box] (la misma figura que el ícono de la app, en

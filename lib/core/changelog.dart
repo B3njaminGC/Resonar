@@ -29,6 +29,15 @@ class Changelog {
   /// De la más nueva a la más vieja.
   static const List<ChangelogEntry> entries = [
     ChangelogEntry(
+      build: 113,
+      title: 'Vinilo al abrir y al actualizar',
+      news: [
+        'Nueva animación de inicio: un disco sube girando y baja la púa.',
+        'La descarga de versiones nuevas ahora es un disco: la púa avanza '
+            'a medida que baja.',
+      ],
+    ),
+    ChangelogEntry(
       build: 111,
       title: 'Canciones agregadas o movidas en la cola',
       fixes: [
